@@ -19,6 +19,7 @@ Gelöscht wird nie außerhalb des Benutzerordners und nie mit
 Administratorrechten.
 """
 
+import heapq
 import json
 import os
 import shutil
@@ -34,6 +35,7 @@ import config
 from classifier import ist_paket
 
 HOME = Path.home()
+SYSTEMDATEN = Path("/System/Volumes/Data")
 
 
 class SpeicherFehler(Exception):
@@ -157,6 +159,11 @@ def regel_fuer(pfad: Path) -> tuple:
             break
         if teil.suffix.lower() in config.NICHT_ANFASSEN_PAKETE:
             return "tabu", config.NICHT_ANFASSEN_PAKETE[teil.suffix.lower()]
+    hauptordner = pfad.relative_to(HOME).parts[0]
+    if hauptordner.casefold() in {"nextcloud", "hidrive", "dropbox", "onedrive"}:
+        return "tabu", "Möglicher Sync-Ordner. Löschen kann auch die Cloud-Kopie entfernen."
+    if hauptordner.startswith("."):
+        return "tabu", "Versteckte Benutzerdaten können Einstellungen, Projekte oder Zugangsdaten enthalten."
     return "entscheidung", "Deine eigenen Dateien. Bitte selbst ansehen."
 
 
@@ -181,7 +188,7 @@ def platte(pfad=None) -> dict:
         raise SpeicherFehler(f"Die Platte konnte nicht gelesen werden: {exc}")
     return {
         "gesamt": nutzung.total,
-        "belegt": nutzung.used,
+        "belegt": nutzung.total - nutzung.free,
         "frei": nutzung.free,
         "laufwerk": str(ziel),
     }
@@ -420,6 +427,8 @@ class _Lauf:
         self.uebersprungen = []
         self.uebersprungen_anzahl = 0
         self.grosse_dateien = []
+        self.programme = []
+        self.grosse_dateien_gesamt = 0
         self.hardlinks_einmal = 0
         self._inodes = set()
         self.knoten_je_tiefe = {}
@@ -468,20 +477,40 @@ class _Lauf:
         """Ein Paket (.app, .photoslibrary …) zählt als eine Einheit, wie im Katalog."""
         belegt = logisch = 0
         anzahl = 0
-        for wurzel, _ordner, dateien in os.walk(pfad, followlinks=False):
-            if self.abbrechen:
-                raise _Abbruch
-            for name in dateien:
-                try:
-                    st = os.lstat(os.path.join(wurzel, name))
-                except OSError:
-                    continue
-                if stat_modul.S_ISLNK(st.st_mode):
-                    continue
-                belegt += st.st_blocks * 512
-                logisch += st.st_size
-                anzahl += 1
+        stapel = [pfad]
+        while stapel:
+            ordner = stapel.pop()
+            try:
+                with os.scandir(ordner) as eintraege:
+                    for eintrag in eintraege:
+                        if self.abbrechen:
+                            raise _Abbruch
+                        try:
+                            st = eintrag.stat(follow_symlinks=False)
+                        except OSError as exc:
+                            self._uebersprungen(eintrag.path, exc.strerror)
+                            continue
+                        if st.st_dev != self.dev:
+                            self._uebersprungen(eintrag.path, "anderes Laufwerk")
+                        elif stat_modul.S_ISDIR(st.st_mode):
+                            stapel.append(eintrag.path)
+                        elif stat_modul.S_ISREG(st.st_mode) and self._erstmals(st):
+                            belegt += st.st_blocks * 512
+                            logisch += st.st_size
+                            anzahl += 1
+            except OSError as exc:
+                self._uebersprungen(ordner, exc.strerror)
         return belegt, logisch, anzahl
+
+    def _erstmals(self, st):
+        if st.st_nlink <= 1:
+            return True
+        schluessel = (st.st_dev, st.st_ino)
+        if schluessel in self._inodes:
+            self.hardlinks_einmal += 1
+            return False
+        self._inodes.add(schluessel)
+        return True
 
     def _ordner(self, pfad: Path, tiefe: int):
         """Misst einen Ordner samt Inhalt und liefert seinen Knoten für den Baum."""
@@ -528,6 +557,14 @@ class _Lauf:
                 continue  # Verknüpfungen nicht folgen und nicht mitzählen
 
             kind = Path(eintrag.path)
+            # APFS stellt u. a. Users und Applications auch am üblichen Ort bereit.
+            if pfad == SYSTEMDATEN and eintrag.is_dir(follow_symlinks=False):
+                sichtbar = Path("/") / kind.name
+                try:
+                    if sichtbar.samefile(kind):
+                        kind = sichtbar
+                except OSError:
+                    pass
 
             if eintrag.is_dir(follow_symlinks=False):
                 if st.st_dev != self.dev:
@@ -569,12 +606,8 @@ class _Lauf:
                 continue
 
             # Eine gewöhnliche Datei
-            if st.st_nlink > 1:
-                schluessel = (st.st_dev, st.st_ino)
-                if schluessel in self._inodes:
-                    self.hardlinks_einmal += 1
-                    continue
-                self._inodes.add(schluessel)
+            if not stat_modul.S_ISREG(st.st_mode) or not self._erstmals(st):
+                continue
 
             groesse = st.st_blocks * 512
             belegt += groesse
@@ -589,8 +622,10 @@ class _Lauf:
                     eigene_beispiel = eintrag.name
                     eigene_beispiel_bytes = groesse
 
-            stufe, hinweis = regel
+            stufe, hinweis = regel_fuer(kind) if pfad == HOME else regel
             self._merke_grosse_datei(kind, groesse, st, stufe=(stufe, hinweis))
+            if tiefe > config.SPEICHER_BAUM_TIEFE:
+                continue
             datei_liste.append({
                 "name": eintrag.name, "pfad": str(kind), "bytes": groesse,
                 "geaendert": _zeit(st.st_mtime), "art": _art_nach_endung(eintrag.name),
@@ -650,16 +685,25 @@ class _Lauf:
 
     def _merke_grosse_datei(self, pfad: Path, groesse: int, st,
                             paket: bool = False, stufe: tuple = None) -> None:
-        if groesse < self.mindest_bytes or len(self.grosse_dateien) >= 2000:
+        if groesse < self.mindest_bytes:
             return
         stufe, hinweis = stufe or regel_fuer(pfad)
-        self.grosse_dateien.append({
+        eintrag = {
             "pfad": str(pfad), "name": pfad.name, "bytes": groesse,
             "geaendert": _zeit(st.st_mtime),
             "art": "Programm/Paket" if paket else _art_nach_endung(pfad.name),
             "versteckt": pfad.name.startswith("."), "paket": paket,
             "stufe": stufe, "hinweis": hinweis,
-        })
+        }
+        self.grosse_dateien_gesamt += 1
+        # Die größten Treffer behalten, unabhängig von der Suchreihenfolge.
+        kandidat = (groesse, str(pfad), eintrag)
+        for liste in ([self.grosse_dateien, self.programme]
+                      if paket and pfad.suffix.lower() == ".app" else [self.grosse_dateien]):
+            if len(liste) < 300:
+                heapq.heappush(liste, kandidat)
+            elif kandidat[:2] > liste[0][:2]:
+                heapq.heapreplace(liste, kandidat)
 
     # -- Ablauf ------------------------------------------------------------
     def lauf(self) -> None:
@@ -671,15 +715,16 @@ class _Lauf:
                     f"„{self.start}“ ließ sich nicht lesen. "
                     "Oft fehlt der App dafür „Festplattenvollzugriff“."
                 )
-            self.grosse_dateien.sort(key=lambda d: d["bytes"], reverse=True)
             self.ergebnis = {
                 "startordner": str(self.start),
+                "systemfestplatte": self.start == SYSTEMDATEN,
                 "gemessen_am": datetime.now().strftime("%d.%m.%Y %H:%M"),
                 "dauer": round(time.time() - self.begonnen, 1),
                 "platte": platte(self.start),
                 "baum": baum,
-                "grosse_dateien": self.grosse_dateien[:300],
-                "grosse_dateien_gesamt": len(self.grosse_dateien),
+                "grosse_dateien": [d for _, _, d in sorted(self.grosse_dateien, reverse=True)],
+                "programme": [d for _, _, d in sorted(self.programme, reverse=True)],
+                "grosse_dateien_gesamt": self.grosse_dateien_gesamt,
                 "mindestgroesse_mb": round(self.mindest_bytes / (1024 * 1024)),
                 "uebersprungen": self.uebersprungen,
                 "uebersprungen_anzahl": self.uebersprungen_anzahl,
@@ -691,6 +736,16 @@ class _Lauf:
                 "vollzugriff": vollzugriff,
                 "papierkorb": papierkorb_info(),
             }
+            if self.start == SYSTEMDATEN:
+                import wartung
+                try:
+                    cache = wartung.bearbeite({"modus": "cache"})["eintraege"]
+                    menge = lesbar(sum(z["bytes"] for z in cache))
+                    self.ergebnis["cache_pruefung"] = f"{menge} in {len(cache)} geprüften Zwischenspeichern."
+                except (OSError, SpeicherFehler, subprocess.SubprocessError):
+                    self.ergebnis["cache_pruefung"] = "Zwischenspeicher konnten nicht geprüft werden."
+            if self.abbrechen:
+                raise _Abbruch
             self.fertig = True
         except _Abbruch:
             self.abgebrochen = True

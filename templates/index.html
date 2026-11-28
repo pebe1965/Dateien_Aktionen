@@ -864,7 +864,7 @@
                 <div class="flex items-start justify-between gap-4 flex-wrap">
                     <div>
                         <h4 class="font-bold text-slate-800">Was belegt den Platz?</h4>
-                        <p class="text-xs text-slate-500 mt-0.5 max-w-2xl">Durchsucht einen Ordner und zeigt, was darin den Platz belegt – versteckte Ordner zählen mit. Geschützte Orte sind als „Nicht anfassen“ gekennzeichnet. <a href="#" onclick="zeigeHandbuch('12. Speicherplatz'); return false;" class="text-blue-600 font-semibold hover:underline">Anleitung im Handbuch</a></p>
+                        <p class="text-xs text-slate-500 mt-0.5 max-w-2xl">Durchsuche die Systemfestplatte oder einen einzelnen Ordner, um große Dateien und Programme zu finden. Geschützte Orte sind als „Nicht löschen“ gekennzeichnet. <a href="#" onclick="zeigeHandbuch('12. Speicherplatz'); return false;" class="text-blue-600 font-semibold hover:underline">Anleitung im Handbuch</a></p>
                     </div>
                     <button onclick="ladeSpeicherBasis()" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold border border-slate-200">Aktualisieren</button>
                 </div>
@@ -874,7 +874,7 @@
 
             <section class="wartung-panel" aria-label="Systemreinigung und Deinstallation">
                 <div class="wartung-werkzeuge">
-                    <button onclick="wartungStart('cache')"><span class="wartung-symbol" aria-hidden="true">✦</span><strong>Sicher aufräumen</strong><small>Zwischenspeicher prüfen</small></button>
+                    <button onclick="wartungStart('cache')"><span class="wartung-symbol" aria-hidden="true">✦</span><strong>Sicher aufräumen</strong><small>Unproblematische Funde prüfen</small></button>
                     <button onclick="wartungStart('programme')"><span class="wartung-symbol" aria-hidden="true">▦</span><strong>App deinstallieren</strong><small>Programme und zugehörige Daten</small></button>
                     <button onclick="wartungPapierkorb()"><span class="wartung-symbol" aria-hidden="true">🗑</span><strong>Papierkorb leeren</strong><small id="sp-papierkorb">Gesamter Mac-Papierkorb</small></button>
                 </div>
@@ -3358,8 +3358,8 @@
         let spFreiBytes = 0;         // in diesem Scan schon freigegeben
 
         const SP_STUFEN = {
-            entscheidung: { text: 'Ihre Entscheidung', klasse: 'bg-amber-100 text-amber-800' },
-            tabu:         { text: 'Nicht anfassen',   klasse: 'bg-slate-200 text-slate-600' }
+            entscheidung: { text: 'Mit Bedacht', klasse: 'bg-amber-100 text-amber-800' },
+            tabu:         { text: 'Nicht löschen',   klasse: 'bg-slate-200 text-slate-600' }
         };
 
         function spChip(stufe) {
@@ -3394,7 +3394,7 @@
 
                 const vor = document.getElementById('sp-vorschlaege');
                 vor.innerHTML = (data.vorschlaege || []).map(v =>
-                    `<button onclick="spSetzePfad('${encodeURIComponent(v.pfad)}')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">${escHtml(v.name)}</button>`
+                    `<button onclick="spSetzePfad('${encodeURIComponent(v.pfad).replace(/'/g, '%27')}')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">${escHtml(v.name)}</button>`
                 ).join('');
 
                 const feld = document.getElementById('sp-pfad');
@@ -3543,6 +3543,38 @@
             spZeichneErgebnis();
         }
 
+        function spDiagramm(e) {
+            if (!e.bytes) return '';
+            const farben = ['#036c79', '#507ac4', '#ab6554', '#866ba5', '#9b761e', '#64748b'];
+            const namen = { '/Users': 'Benutzerordner', '/Applications': 'Programme' };
+            const teile = [...e.baum.kinder, ...e.baum.datei_liste]
+                .filter(k => k.bytes > 0).sort((a, b) => b.bytes - a.bytes).slice(0, 5)
+                .map(k => ({name: namen[k.pfad] || k.name, bytes: k.bytes}));
+            const rest = e.bytes - teile.reduce((summe, k) => summe + k.bytes, 0);
+            if (rest > 0) teile.push({name: 'Weitere gemessene Daten', bytes: rest});
+            teile.forEach((k, i) => { k.farbe = farben[i]; });
+            const ganzePlatte = e.systemfestplatte && e.platte.gesamt > 0 && e.bytes <= e.platte.belegt;
+            if (ganzePlatte) {
+                teile.push({name: 'Belegt, nicht zugeordnet', bytes: e.platte.belegt - e.bytes, farbe: '#abb3bf'});
+                teile.push({name: 'Frei', bytes: e.platte.frei, farbe: '#58c9a5'});
+            }
+            const gesamt = ganzePlatte ? e.platte.gesamt : e.bytes;
+            let ende = 0;
+            const segmente = teile.map(k => {
+                const start = ende;
+                ende += 100 * k.bytes / gesamt;
+                return k.farbe + ' ' + start + '% ' + ende + '%';
+            });
+            const legende = teile.map(k => `<li class="flex items-center gap-2">
+                <i class="w-3 h-3 rounded-sm shrink-0" style="background:${escHtml(k.farbe)}"></i>
+                <span class="break-all">${escHtml(k.name)}</span><b class="ml-auto whitespace-nowrap">${escHtml(formatBytes(k.bytes))}</b></li>`).join('');
+            return `<figure class="p-5 rounded-2xl bg-white border border-slate-200">
+                <figcaption class="font-bold mb-3">${ganzePlatte ? 'Belegung der Systemfestplatte' : 'Verteilung des gemessenen Speicherplatzes'}</figcaption>
+                <div class="flex flex-wrap items-center gap-6"><div aria-hidden="true" class="rounded-full"
+                style="width:144px;height:144px;background:conic-gradient(${escHtml(segmente.join(','))})"></div>
+                <ul class="text-sm space-y-1 min-w-48">${legende}</ul></div></figure>`;
+        }
+
         function spZeichneErgebnis() {
             const e = spErgebnis;
             const kasten = document.getElementById('sp-ergebnis');
@@ -3564,11 +3596,15 @@
                                 belegter Platz (wie <span class="font-mono">du -sk</span>)${abweichung ? `, Inhalt zusammengerechnet ${formatBytes(e.bytes_logisch)}` : ''}
                             </div>
                         </div>
-                        <div class="flex items-center gap-2">${knopf('baum', 'Ordner')}${knopf('dateien', 'Größte Dateien')}</div>
+                        <div class="flex items-center gap-2">${knopf('baum', 'Ordner')}${knopf('dateien', 'Größte Dateien')}${knopf('programme', 'Programme')}</div>
                     </div>
                     ${spFreiBytes ? `<div class="mt-3 p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">Seit der Messung in den Papierkorb gelegt: <b>${formatBytes(spFreiBytes)}</b>. Die Summen oben stammen vom Zeitpunkt der Messung – ein neuer Durchlauf zeigt den aktuellen Stand.</div>` : ''}
                 </div>`;
 
+            html += spDiagramm(e);
+            if (e.cache_pruefung) {
+                html += `<div class="p-4 rounded-xl bg-emerald-50 text-sm"><b>Unproblematisch</b> · ${escHtml(e.cache_pruefung)} <button class="underline" onclick="wartungStart('cache'); document.getElementById('wartung-ausgabe').scrollIntoView()">Sicher aufräumen</button></div>`;
+            }
             if (spAnsicht === 'baum') {
                 html += `<div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
                     <div class="text-[11px] text-slate-500 px-2 pb-2">Aufklappen zeigt die größten Unterordner und Dateien. Versteckte Ordner sind mit „versteckt“ gekennzeichnet.</div>
@@ -3608,13 +3644,13 @@
             const prozent = Math.min(100, Math.round(eintrag.bytes / wurzelBytes * 100));
             const offen = spOffen.has(eintrag.pfad);
             const auswaehlbar = eintrag.stufe !== 'tabu';
-            const kodiert = encodeURIComponent(eintrag.pfad);
+            const kodiert = encodeURIComponent(eintrag.pfad).replace(/'/g, '%27');
             const zeigeHinweis = eintrag.hinweis && (eintrag.stufe !== 'entscheidung' || eintrag.hinweis.indexOf('Sieht nach') === 0 || eintrag.hinweis.indexOf('Liegt in einem') === 0);
             return `
                 <div class="flex items-start gap-2 py-1.5 px-2 rounded-lg hover:bg-slate-50 border-b border-slate-100" style="padding-left:${8 + tiefe * 18}px">
                     ${auswaehlbar
                         ? `<input type="checkbox" class="mt-1" ${spAuswahl.has(eintrag.pfad) ? 'checked' : ''} onchange="spWaehle(${idx}, this.checked)">`
-                        : `<span class="w-3.5 inline-block" title="Nicht anfassen"></span>`}
+                        : `<span class="w-3.5 inline-block" title="Nicht löschen"></span>`}
                     ${aufklappbar
                         ? `<button onclick="spKlappe('${kodiert}')" class="text-slate-400 hover:text-slate-700 text-xs w-3.5">${offen ? '▾' : '▸'}</button>`
                         : `<span class="w-3.5 inline-block"></span>`}
@@ -3656,13 +3692,15 @@
         }
 
         function spDateienHtml(e) {
-            if (!e.grosse_dateien.length) {
-                return `<div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 text-sm text-slate-500">Keine Datei ist größer als ${e.mindestgroesse_mb} MB. Wähle oben eine kleinere Mindestgröße.</div>`;
+            const apps = spAnsicht === 'programme';
+            const liste = apps ? e.programme || [] : e.grosse_dateien;
+            if (!liste.length) {
+                return `<div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 text-sm text-slate-500">${apps ? 'Kein Programm' : 'Keine Datei'} ab ${escHtml(e.mindestgroesse_mb)} MB gefunden. Wähle oben eine kleinere Mindestgröße.</div>`;
             }
-            const zeilen = e.grosse_dateien.map(d => {
+            const zeilen = liste.map(d => {
                 if (spWeg.has(d.pfad)) return '';
                 const idx = spEintragIndex(d);
-                const kodiert = encodeURIComponent(d.pfad);
+                const kodiert = encodeURIComponent(d.pfad).replace(/'/g, '%27');
                 return `
                 <div class="flex items-start gap-2 py-2 px-2 rounded-lg hover:bg-slate-50 border-b border-slate-100">
                     ${d.stufe !== 'tabu'
@@ -3676,14 +3714,14 @@
                             ${spChip(d.stufe)}
                             <span class="text-[10px] text-slate-400">${escHtml(d.art)}${d.geaendert ? ' · geändert ' + escHtml(d.geaendert) : ''}</span>
                         </div>
-                        <div class="text-[11px] text-slate-400 font-mono truncate" title="${escHtml(d.pfad)}">${escHtml(d.pfad)}</div>
+                        <div class="text-[11px] text-slate-400 font-mono truncate" title="${escHtml(d.pfad)}">${escHtml(d.pfad)}</div><div class="text-[11px] text-slate-600">${escHtml(d.hinweis)}</div>
                     </div>
                     <span class="text-xs font-mono text-slate-600 w-20 text-right mt-1">${formatBytes(d.bytes)}</span>
                     <button onclick="revealInFinder('${kodiert}')" class="text-[11px] text-blue-600 hover:underline whitespace-nowrap mt-1">Im Finder</button>
                 </div>`;
             }).join('');
             return `<div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
-                <div class="text-[11px] text-slate-500 px-2 pb-2">${e.grosse_dateien_gesamt} Dateien ab ${e.mindestgroesse_mb} MB${e.grosse_dateien_gesamt > e.grosse_dateien.length ? ` – die ${e.grosse_dateien.length} größten` : ''}, nach Größe sortiert.</div>
+                <div class="text-[11px] text-slate-500 px-2 pb-2">${apps ? 'Die größten Programme (bis zu 300)' : escHtml(e.grosse_dateien_gesamt) + ' Dateien'} ab ${e.mindestgroesse_mb} MB${!apps && e.grosse_dateien_gesamt > e.grosse_dateien.length ? ` – die ${e.grosse_dateien.length} größten` : ''}, nach Größe sortiert.</div>
                 ${zeilen}</div>`;
         }
 

@@ -82,7 +82,7 @@ Oben steht immer die **Ordnerauswahl** mit den beiden Knöpfen „1. Katalogisie
 | Projekte | Laufende Vorhaben |
 | Steuer | Belege mit Steuer-Tag |
 | Sicherung | Sicherungsaufträge und Wiederherstellen |
-| Speicherplatz | Große Dateien finden, Zwischenspeicher bereinigen und Programme deinstallieren |
+| Speicherplatz | Systemfestplatte durchsuchen, große Dateien und Programme finden und Zwischenspeicher prüfen |
 | Handbuch | Dieses Handbuch |
 | Protokoll & Rückgängig | Frühere Aktionen zurücknehmen |
 | Einstellungen | KI, Ordnungssystem, Namensstil, Updates |
@@ -516,6 +516,16 @@ Der Reiter **Speicherplatz** zeigt, was auf deiner Festplatte den Platz belegt, 
 
 > Hinweis: Das Programm räumt nur in deinem Benutzerordner auf. Alles außerhalb wird angezeigt, aber nie gelöscht.
 
+### Die Systemfestplatte untersuchen
+
+1. Öffne **Speicherplatz**.
+2. Klicke auf **Systemfestplatte**.
+3. Wähle bei **Größte Dateien ab** die gewünschte Mindestgröße.
+4. Klicke auf **Durchsuchen**.
+5. Öffne **Programme** oder **Größte Dateien**, um die größten Treffer zuerst zu sehen.
+
+Die Suche misst das Datenvolume deines Mac. Dort liegen unter anderem die Benutzerordner und die installierten Programme. Das Kuchendiagramm zeigt die größten gemessenen Einträge der obersten Ebene. Kleinere Einträge sind unter **Weitere gemessene Daten** zusammengefasst. Bei der Systemfestplatte zeigt das Diagramm auch **Frei** und **Belegt, nicht zugeordnet**. Übersteigt die Summe der gemessenen Größen den belegten Platz, zeigt das Diagramm nur die Verteilung der Messwerte. Der Ring oben bezieht sich auf die gesamte Kapazität des Laufwerks.
+
 ### Einen Ordner durchsuchen
 
 1. Öffne den Reiter **Speicherplatz**.
@@ -529,18 +539,22 @@ Ganz oben steht, wie viel Platz die Festplatte insgesamt hat, wie viel belegt un
 
 ### Warum die Größe von der Anzeige im Finder abweicht
 
-Das Programm misst den **belegten Platz** – also das, was wirklich frei wird, wenn du etwas löschst. Der Finder rechnet bei Ordnern oft anders und zählt zum Beispiel Dateien doppelt, die mehrfach verknüpft sind. Darum kann der Finder für denselben Ordner eine viel größere Zahl nennen. Unter dem Ergebnis steht immer, wie gemessen wurde.
+Das Programm misst die Speicherblöcke der lesbaren Dateien. Gemeinsam genutzte Blöcke und lokale Schnappschüsse können dazu führen, dass beim Löschen weniger Platz frei wird. Der Finder rechnet bei Ordnern oft anders und zählt zum Beispiel Dateien doppelt, die mehrfach verknüpft sind. Darum kann der Finder für denselben Ordner eine viel größere Zahl nennen. Unter dem Ergebnis steht immer, wie gemessen wurde.
 
-### Die beiden Ansichten
+### Die drei Ansichten
 
 - **Ordner:** Ein Baum, nach Größe sortiert. Ein Klick auf das Dreieck klappt einen Ordner auf und zeigt seine größten Unterordner und Dateien. Versteckte Ordner sind mit **versteckt** gekennzeichnet. Programme und Mediatheken zählen als ein Eintrag, so wie sie im Finder erscheinen.
-- **Größte Dateien:** Eine einfache Liste aller Dateien ab der eingestellten Größe, mit Pfad, Größe, Änderungsdatum und Art.
+- **Größte Dateien:** Bis zu 300 der größten Dateien und Pakete ab der eingestellten Größe, mit Pfad, Größe, Änderungsdatum und Art.
+
+- **Programme:** Bis zu 300 der größten Programmpakete ab der eingestellten Größe.
 
 Mit **Im Finder** an jedem Eintrag schaust du hinein, bevor du etwas löschst.
 
 ### Die Einordnung in der Ordneransicht
 
-**Ihre Entscheidung** kennzeichnet Dateien und Ordner, deren Inhalt du selbst beurteilst. Das gilt auch für Ordner mit Namen wie „Cache“. **Nicht anfassen** kennzeichnet geschützte Orte wie die Library mit deinen Programmdaten, Programme und Fotomediatheken.
+**Unproblematisch** zeigt beim Suchlauf der Systemfestplatte den Umfang der geprüften, wiederherstellbaren Zwischenspeicher. Über **Sicher aufräumen** kannst du die einzelnen Funde prüfen.
+
+**Mit Bedacht** kennzeichnet Dateien und Ordner, deren Inhalt du selbst beurteilst. Das gilt auch für Ordner mit Namen wie „Cache“. **Nicht löschen** kennzeichnet geschützte Orte wie die Library mit deinen Programmdaten, Programme und Fotomediatheken. Auch versteckte Ordner direkt im Benutzerordner und typische Cloud-Ordner wie Nextcloud und HiDrive stehen unter diesem Schutz. Bei anders benannten Sync-Ordnern prüfe selbst, ob sich eine Änderung auf die Cloud auswirkt.
 
 ### Sicher aufräumen
 
@@ -733,6 +747,8 @@ Ist ein Ordner gesperrt, prüft die Suche die übrigen Speicherorte weiter. Unte
 
 ### Der Speicherplatz zeigt weniger an, als die Festplatte belegt
 
+Das schreibgeschützte macOS-System, lokale Schnappschüsse und ausgelassene Bereiche lassen sich keinem gemessenen Ordner zuordnen.
+
 Unter **Leserechte** siehst du, welche Ordner die laufende App bei der Prüfung öffnen konnte. Auch mit erteiltem Festplattenvollzugriff kann macOS einzelne Ordner sperren. Das Ergebnis des Ordnerscans führt die tatsächlich übersprungenen Ordner auf.
 
 1. Klicke im Reiter **Speicherplatz** auf **Aktualisieren**.
@@ -795,6 +811,7 @@ Das Programm vollständig beenden und neu starten.
 | App-Passwort | Ein eigenes Passwort nur für ein Programm, in der Nextcloud erstellt und einzeln widerrufbar |
 | Cache | Zwischenspeicher. Programme merken sich beispielsweise geladene Inhalte oder Grafikdaten. Der KI-Cache speichert frühere Analyseergebnisse und spart Credits. |
 | Credits | Guthaben im NotionaryAtlas-Konto für KI-Anfragen |
+| Datenvolume | Der Teil der Systemfestplatte, auf dem Programme, Benutzerdaten und veränderliche Systemdaten liegen |
 | Duplikat | Datei mit exakt gleichem Inhalt wie eine andere |
 | Eingang | Der Ordner „01 Eingang“ für alles Neue |
 | Finder-Tag | Schlagwort an einer Datei, im Finder sichtbar und durchsuchbar |

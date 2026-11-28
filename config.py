@@ -11,7 +11,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 
 # Anwendungs-Version & GitHub Repository für automatische Updates
-APP_VERSION = "1.13.1"
+APP_VERSION = "1.14.0"
 GITHUB_REPO = "pebe1965/Dateien_Aktionen"
 
 # --- DATEN DES NUTZERS ---
@@ -263,7 +263,7 @@ SPEICHER_NICHT_DURCHSUCHEN = [
 
 # Pakete, die als Ganzes nicht zum Löschen angeboten werden
 NICHT_ANFASSEN_PAKETE = {
-    ".app": "Ein Programm. Zum Entfernen in den Papierkorb ziehen.",
+    ".app": "Programmpaket. Unter „App deinstallieren“ kannst du prüfen, ob es sich entfernen lässt.",
     ".photoslibrary": "Eine Fotomediathek. Aufräumen in der Fotos-App.",
     ".aplibrary": "Eine Fotomediathek. Aufräumen in der Fotos-App.",
     ".imovielibrary": "Eine iMovie-Mediathek. Aufräumen in iMovie.",

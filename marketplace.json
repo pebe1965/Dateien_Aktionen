@@ -25,7 +25,7 @@
     },
     {
       "module": "Speicherplatz",
-      "description": "Findet große Dateien, alte Installationsdateien und geprüfte Zwischenspeicher. Überspringt gesperrte Orte. Zeigt Belegung und Leserechte, entfernt Apps mit ausgewählten Daten und leert den Mac-Papierkorb nach Bestätigung."
+      "description": "Durchsucht die Systemfestplatte, zeigt die gemessene Belegung im Kuchendiagramm und listet große Dateien und Programme. Ordnet Funde ein, prüft Zwischenspeicher und Installationsdateien und hilft beim Deinstallieren."
     },
     {
       "module": "Sicherung",

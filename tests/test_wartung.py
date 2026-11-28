@@ -4,6 +4,7 @@ import os
 import plistlib
 import sqlite3
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -57,6 +58,40 @@ class WartungTest(unittest.TestCase):
             ersatz = patch.object(obj, feld, wert)
             ersatz.start()
             self.addCleanup(ersatz.stop)
+
+    def test_systemscan_programme_und_cache(self):
+        import gui
+        import threading
+        from http.server import ThreadingHTTPServer
+        from urllib.request import Request, urlopen
+
+        with patch.object(speicher, "SYSTEMDATEN", self.heim), ThreadingHTTPServer(
+                ("127.0.0.1", 0), gui.DashboardHandler) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                (self.app / "Inhalt").write_bytes(os.urandom(1100000))
+                basis = f"http://127.0.0.1:{server.server_port}/api/speicher/"
+                with urlopen(basis + "basis?kurz=1") as antwort:
+                    orte = json.load(antwort)["vorschlaege"]
+                wurzel = next(o["pfad"] for o in orte if o["name"] == "Systemfestplatte")
+                daten = json.dumps({"path": wurzel, "mindestgroesse_mb": 1}).encode()
+                with patch.object(speicher, "papierkorb_info", return_value={}):
+                    with urlopen(Request(basis + "scan", data=daten,
+                                         headers={"Content-Type": "application/json"})):
+                        pass
+                    for _ in range(100):
+                        with urlopen(basis + "status") as antwort:
+                            stand = json.load(antwort)
+                        if not stand["laeuft"]:
+                            break
+                        time.sleep(0.02)
+                e = stand["ergebnis"]
+                self.assertTrue(e["systemfestplatte"])
+                self.assertEqual(e["programme"][0]["pfad"], str(self.app))
+                self.assertEqual(e["programme"][0]["stufe"], "tabu")
+                self.assertIn("2 geprüften", e["cache_pruefung"])
+            finally:
+                server.shutdown()
 
     def test_cache_neu_pruefen(self):
         params = {"modus": "cache"}

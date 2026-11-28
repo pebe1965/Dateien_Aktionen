@@ -91,6 +91,7 @@ def _speicher_vorschlaege() -> list:
     heim = Path.home()
     kandidaten = [
         ("Benutzerordner", heim),
+        ("Systemfestplatte", speicher.SYSTEMDATEN),
         ("Downloads", heim / "Downloads"),
         ("Schreibtisch", heim / "Desktop"),
         ("Filme", heim / "Movies"),
