@@ -892,6 +892,7 @@
                 <div class="flex items-center gap-3 flex-wrap mt-3">
                     <label class="text-xs text-slate-600">Größte Dateien ab</label>
                     <select id="sp-mindest" class="px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                        <option value="1">1 MB</option>
                         <option value="10">10 MB</option>
                         <option value="50">50 MB</option>
                         <option value="100" selected>100 MB</option>
@@ -3399,8 +3400,9 @@
 
                 const feld = document.getElementById('sp-pfad');
                 if (!feld.value && data.vorschlaege && data.vorschlaege.length) feld.value = data.vorschlaege[0].pfad;
-                if (data.mindestgroesse_mb) {
+                if (data.mindestgroesse_mb && !document.getElementById('sp-mindest').dataset.initialisiert) {
                     const sel = document.getElementById('sp-mindest');
+                    sel.dataset.initialisiert = '1';
                     if ([...sel.options].some(o => o.value === String(data.mindestgroesse_mb))) sel.value = String(data.mindestgroesse_mb);
                 }
 
@@ -3543,6 +3545,26 @@
             spZeichneErgebnis();
         }
 
+        const spArten = {Bild: 'Bilder', Video: 'Videos', Musik: 'Audio', Dokument: 'Dokumente',
+            Archiv: 'Archive', Daten: 'Datendateien', Datei: 'Sonstige Dateien'};
+
+        function spArtenUebersicht(e) {
+            const gruppen = e.dateiarten || {};
+            const arten = Object.keys(spArten).filter(art => gruppen[art] || art === 'Bild' || art === 'Video');
+            const karten = arten.map(art => {
+                const g = gruppen[art] || {anzahl: 0, bytes: 0};
+                const aktiv = spAnsicht === art;
+                return `<button type="button" onclick="spWechsleAnsicht('${art}')" aria-pressed="${aktiv}"
+                    class="rounded-xl border p-3 text-left ${aktiv ? 'bg-slate-800 text-white' : 'bg-white text-slate-700 hover:border-blue-400'}">
+                    <strong>${escHtml(spArten[art])}</strong><span class="block text-sm">${escHtml(formatBytes(g.bytes))}</span>
+                    <small>${escHtml(g.anzahl.toLocaleString('de-DE'))} Dateien</small></button>`;
+            }).join('');
+            return `<section class="p-5 rounded-2xl bg-white border border-slate-200">
+                <h5 class="font-bold">Große Dateien nach Art</h5>
+                <p class="text-xs text-slate-500 mb-3">Einzeldateien ab ${escHtml(e.mindestgroesse_mb)} MB. Wähle eine Art für die größten Treffer.</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${karten}</div></section>`;
+        }
+
         function spDiagramm(e) {
             if (!e.bytes) return '';
             const farben = ['#036c79', '#507ac4', '#ab6554', '#866ba5', '#9b761e', '#64748b'];
@@ -3602,6 +3624,7 @@
                 </div>`;
 
             html += spDiagramm(e);
+            html += spArtenUebersicht(e);
             if (e.cache_pruefung) {
                 html += `<div class="p-4 rounded-xl bg-emerald-50 text-sm"><b>Unproblematisch</b> · ${escHtml(e.cache_pruefung)} <button class="underline" onclick="wartungStart('cache'); document.getElementById('wartung-ausgabe').scrollIntoView()">Sicher aufräumen</button></div>`;
             }
@@ -3614,14 +3637,9 @@
             }
 
             if (e.uebersprungen_anzahl) {
-                const liste = (e.uebersprungen || []).slice(0, 50).map(u =>
-                    `<li class="font-mono text-[11px] truncate">${escHtml(u.pfad)} <span class="text-slate-400">– ${escHtml(u.grund)}</span></li>`).join('');
-                html += `<div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <h5 class="font-bold text-slate-800 text-sm">${e.uebersprungen_anzahl} Ordner übersprungen</h5>
-                    <p class="text-xs text-slate-500 mt-0.5 mb-2">Diese Ordner waren nicht lesbar oder liegen auf einem anderen Laufwerk. Sie sind in den Summen nicht enthalten.</p>
-                    <ul class="space-y-0.5 text-slate-600">${liste}</ul>
-                    ${e.uebersprungen_anzahl > 50 ? `<p class="text-[11px] text-slate-400 mt-2">… und ${e.uebersprungen_anzahl - 50} weitere.</p>` : ''}
-                </div>`;
+                const gruende = Object.entries(e.auslassgruende || {}).sort((a, b) => b[1] - a[1])
+                    .map(([grund, anzahl]) => escHtml(anzahl.toLocaleString('de-DE')) + ' × ' + escHtml(grund));
+                html += `<p class="p-3 text-xs text-slate-600"><b>${escHtml(e.uebersprungen_anzahl)} Einträge übersprungen.</b> ${gruende.join(' · ')}</p>`;
             }
 
             html += `<div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
@@ -3693,9 +3711,14 @@
 
         function spDateienHtml(e) {
             const apps = spAnsicht === 'programme';
-            const liste = apps ? e.programme || [] : e.grosse_dateien;
+            const art = spArten[spAnsicht];
+            const gruppe = art && (e.dateiarten || {})[spAnsicht];
+            const liste = apps ? e.programme || [] : art ? gruppe?.treffer || [] : e.grosse_dateien;
+            const anzahl = art ? gruppe?.anzahl || 0 : e.grosse_dateien_gesamt;
+            const medienHinweis = ['Bild', 'Video'].includes(spAnsicht)
+                ? '<p class="mb-2 text-xs text-slate-600">Kopiere gewünschte Medien auf ein separates Laufwerk und prüfe die Kopie, bevor du das Original entfernst. In Sync-Ordnern kann Löschen auch die Cloud-Kopie entfernen.</p>' : '';
             if (!liste.length) {
-                return `<div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 text-sm text-slate-500">${apps ? 'Kein Programm' : 'Keine Datei'} ab ${escHtml(e.mindestgroesse_mb)} MB gefunden. Wähle oben eine kleinere Mindestgröße.</div>`;
+                return `<div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 text-sm text-slate-500">${art ? 'Keine Treffer für ' + escHtml(art) : apps ? 'Kein Programm' : 'Keine Datei'} ab ${escHtml(e.mindestgroesse_mb)} MB gefunden. Wähle oben eine kleinere Mindestgröße.</div>`;
             }
             const zeilen = liste.map(d => {
                 if (spWeg.has(d.pfad)) return '';
@@ -3721,8 +3744,8 @@
                 </div>`;
             }).join('');
             return `<div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
-                <div class="text-[11px] text-slate-500 px-2 pb-2">${apps ? 'Die größten Programme (bis zu 300)' : escHtml(e.grosse_dateien_gesamt) + ' Dateien'} ab ${e.mindestgroesse_mb} MB${!apps && e.grosse_dateien_gesamt > e.grosse_dateien.length ? ` – die ${e.grosse_dateien.length} größten` : ''}, nach Größe sortiert.</div>
-                ${zeilen}</div>`;
+                <div class="text-[11px] text-slate-500 px-2 pb-2">${apps ? 'Die größten Programme (bis zu 300)' : escHtml(anzahl) + ' ' + escHtml(art || 'Dateien')} ab ${e.mindestgroesse_mb} MB${!apps && anzahl > liste.length ? ` – die ${escHtml(liste.length)} größten` : ''}, nach Größe sortiert.</div>
+                ${medienHinweis}${zeilen}</div>`;
         }
 
         function spKlappe(kodiert) {

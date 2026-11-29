@@ -70,6 +70,8 @@ class WartungTest(unittest.TestCase):
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
                 (self.app / "Inhalt").write_bytes(os.urandom(1100000))
+                for name in ("Foto.JPG", "Film.mov"):
+                    (self.heim / name).write_bytes(os.urandom(1100000))
                 basis = f"http://127.0.0.1:{server.server_port}/api/speicher/"
                 with urlopen(basis + "basis?kurz=1") as antwort:
                     orte = json.load(antwort)["vorschlaege"]
@@ -90,6 +92,12 @@ class WartungTest(unittest.TestCase):
                 self.assertEqual(e["programme"][0]["pfad"], str(self.app))
                 self.assertEqual(e["programme"][0]["stufe"], "tabu")
                 self.assertIn("2 geprüften", e["cache_pruefung"])
+                for art, name in (("Bild", "Foto.JPG"), ("Video", "Film.mov")):
+                    gruppe = e["dateiarten"][art]
+                    self.assertEqual(gruppe["anzahl"], 1)
+                    self.assertEqual(gruppe["treffer"][0]["name"], name)
+                    self.assertEqual(gruppe["bytes"], (self.heim / name).stat().st_blocks * 512)
+                self.assertEqual(sum(e["auslassgruende"].values()), e["uebersprungen_anzahl"])
             finally:
                 server.shutdown()
 

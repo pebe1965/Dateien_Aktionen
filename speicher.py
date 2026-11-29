@@ -424,10 +424,11 @@ class _Lauf:
         self.bytes_gezaehlt = 0
         self.bytes_logisch = 0
         self.aktuell = str(start)
-        self.uebersprungen = []
+        self.auslassgruende = {}
         self.uebersprungen_anzahl = 0
         self.grosse_dateien = []
         self.programme = []
+        self.dateiarten = {}
         self.grosse_dateien_gesamt = 0
         self.hardlinks_einmal = 0
         self._inodes = set()
@@ -439,10 +440,15 @@ class _Lauf:
             raise SpeicherFehler(f"Der Ordner konnte nicht gelesen werden: {exc}")
 
     # -- Meldungen ---------------------------------------------------------
-    def _uebersprungen(self, pfad, grund: str) -> None:
+    def _uebersprungen(self, grund) -> None:
+        if isinstance(grund, PermissionError):
+            grund = "Kein Leserecht"
+        elif isinstance(grund, FileNotFoundError):
+            grund = "Während der Suche verschwunden"
+        elif isinstance(grund, OSError):
+            grund = "Sonstiger Lesefehler"
         self.uebersprungen_anzahl += 1
-        if len(self.uebersprungen) < 300:
-            self.uebersprungen.append({"pfad": str(pfad), "grund": grund})
+        self.auslassgruende[grund] = self.auslassgruende.get(grund, 0) + 1
 
     def status(self) -> dict:
         return {
@@ -488,10 +494,10 @@ class _Lauf:
                         try:
                             st = eintrag.stat(follow_symlinks=False)
                         except OSError as exc:
-                            self._uebersprungen(eintrag.path, exc.strerror)
+                            self._uebersprungen(exc)
                             continue
                         if st.st_dev != self.dev:
-                            self._uebersprungen(eintrag.path, "anderes Laufwerk")
+                            self._uebersprungen("Anderes Laufwerk")
                         elif stat_modul.S_ISDIR(st.st_mode):
                             stapel.append(eintrag.path)
                         elif stat_modul.S_ISREG(st.st_mode) and self._erstmals(st):
@@ -499,7 +505,7 @@ class _Lauf:
                             logisch += st.st_size
                             anzahl += 1
             except OSError as exc:
-                self._uebersprungen(ordner, exc.strerror)
+                self._uebersprungen(exc)
         return belegt, logisch, anzahl
 
     def _erstmals(self, st):
@@ -539,11 +545,8 @@ class _Lauf:
         try:
             with os.scandir(pfad) as eintraege:
                 liste = list(eintraege)
-        except PermissionError:
-            self._uebersprungen(pfad, "kein Leserecht")
-            return None
         except OSError as exc:
-            self._uebersprungen(pfad, f"nicht lesbar ({exc.strerror or exc})")
+            self._uebersprungen(exc)
             return None
 
         for eintrag in liste:
@@ -551,7 +554,8 @@ class _Lauf:
                 raise _Abbruch
             try:
                 st = eintrag.stat(follow_symlinks=False)
-            except OSError:
+            except OSError as exc:
+                self._uebersprungen(exc)
                 continue
             if stat_modul.S_ISLNK(st.st_mode):
                 continue  # Verknüpfungen nicht folgen und nicht mitzählen
@@ -568,11 +572,11 @@ class _Lauf:
 
             if eintrag.is_dir(follow_symlinks=False):
                 if st.st_dev != self.dev:
-                    self._uebersprungen(kind, "anderes Laufwerk")
+                    self._uebersprungen("Anderes Laufwerk")
                     continue
                 ausgelassen = self._wird_ausgelassen(kind)
                 if ausgelassen:
-                    self._uebersprungen(kind, ausgelassen)
+                    self._uebersprungen(ausgelassen)
                     continue
                 if ist_paket(kind):
                     p_belegt, p_logisch, p_anzahl = self._paket(kind)
@@ -698,8 +702,15 @@ class _Lauf:
         self.grosse_dateien_gesamt += 1
         # Die größten Treffer behalten, unabhängig von der Suchreihenfolge.
         kandidat = (groesse, str(pfad), eintrag)
-        for liste in ([self.grosse_dateien, self.programme]
-                      if paket and pfad.suffix.lower() == ".app" else [self.grosse_dateien]):
+        listen = [self.grosse_dateien]
+        if paket and pfad.suffix.lower() == ".app":
+            listen.append(self.programme)
+        elif not paket:
+            gruppe = self.dateiarten.setdefault(eintrag["art"], {"anzahl": 0, "bytes": 0, "treffer": []})
+            gruppe["anzahl"] += 1
+            gruppe["bytes"] += groesse
+            listen.append(gruppe["treffer"])
+        for liste in listen:
             if len(liste) < 300:
                 heapq.heappush(liste, kandidat)
             elif kandidat[:2] > liste[0][:2]:
@@ -726,7 +737,11 @@ class _Lauf:
                 "programme": [d for _, _, d in sorted(self.programme, reverse=True)],
                 "grosse_dateien_gesamt": self.grosse_dateien_gesamt,
                 "mindestgroesse_mb": round(self.mindest_bytes / (1024 * 1024)),
-                "uebersprungen": self.uebersprungen,
+                "auslassgruende": self.auslassgruende,
+                "dateiarten": {
+                    art: {**gruppe, "treffer": [d for _, _, d in sorted(gruppe["treffer"], reverse=True)]}
+                    for art, gruppe in self.dateiarten.items()
+                },
                 "uebersprungen_anzahl": self.uebersprungen_anzahl,
                 "hardlinks_einmal": self.hardlinks_einmal,
                 "ordner": self.ordner_gezaehlt,

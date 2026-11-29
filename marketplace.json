@@ -25,7 +25,7 @@
     },
     {
       "module": "Speicherplatz",
-      "description": "Durchsucht die Systemfestplatte, zeigt die gemessene Belegung im Kuchendiagramm und listet große Dateien und Programme. Ordnet Funde ein, prüft Zwischenspeicher und Installationsdateien und hilft beim Deinstallieren."
+      "description": "Zeigt die Belegung als Kuchendiagramm und große Bilder, Videos, weitere Dateiarten und Programme nach Größe. Ordnet Funde ein, prüft Zwischenspeicher und Installationsdateien und hilft beim Deinstallieren."
     },
     {
       "module": "Sicherung",

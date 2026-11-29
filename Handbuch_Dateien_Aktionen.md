@@ -82,7 +82,7 @@ Oben steht immer die **Ordnerauswahl** mit den beiden Knöpfen „1. Katalogisie
 | Projekte | Laufende Vorhaben |
 | Steuer | Belege mit Steuer-Tag |
 | Sicherung | Sicherungsaufträge und Wiederherstellen |
-| Speicherplatz | Systemfestplatte durchsuchen, große Dateien und Programme finden und Zwischenspeicher prüfen |
+| Speicherplatz | Systemfestplatte durchsuchen, große Dateien nach Art und Programme finden und Zwischenspeicher prüfen |
 | Handbuch | Dieses Handbuch |
 | Protokoll & Rückgängig | Frühere Aktionen zurücknehmen |
 | Einstellungen | KI, Ordnungssystem, Namensstil, Updates |
@@ -541,7 +541,20 @@ Ganz oben steht, wie viel Platz die Festplatte insgesamt hat, wie viel belegt un
 
 Das Programm misst die Speicherblöcke der lesbaren Dateien. Gemeinsam genutzte Blöcke und lokale Schnappschüsse können dazu führen, dass beim Löschen weniger Platz frei wird. Der Finder rechnet bei Ordnern oft anders und zählt zum Beispiel Dateien doppelt, die mehrfach verknüpft sind. Darum kann der Finder für denselben Ordner eine viel größere Zahl nennen. Unter dem Ergebnis steht immer, wie gemessen wurde.
 
-### Die drei Ansichten
+### Große Bilder und Videos zum Sichern finden
+
+1. Wähle bei **Größte Dateien ab** die Mindestgröße. Mit **1 MB** findest du auch kleinere Fotos.
+2. Klicke auf **Durchsuchen**.
+3. Klicke unter **Große Dateien nach Art** auf **Bilder** oder **Videos**.
+4. Öffne einen Fund mit **Im Finder**.
+5. Kopiere die gewünschten Dateien auf ein separates Laufwerk.
+6. Prüfe die gesicherten Dateien, bevor du die lokalen Originale entfernst.
+
+Die Karten zeigen Anzahl und belegten Platz aller passenden Einzeldateien ab der gewählten Größe. Je Art siehst du bis zu 300 Treffer, die größten zuerst. Die Zuordnung erfolgt über die Dateiendung. Inhalte von Programmen und Mediatheken zählen als Paket.
+
+> Wichtig: In einem synchronisierten Nextcloud-Ordner kann das Löschen einer Datei auch die Kopie auf dem Server entfernen. Ob dort eine vollständige Kopie liegt, zeigt der lokale Suchlauf nicht.
+
+### Ordner, größte Dateien und Programme
 
 - **Ordner:** Ein Baum, nach Größe sortiert. Ein Klick auf das Dreieck klappt einen Ordner auf und zeigt seine größten Unterordner und Dateien. Versteckte Ordner sind mit **versteckt** gekennzeichnet. Programme und Mediatheken zählen als ein Eintrag, so wie sie im Finder erscheinen.
 - **Größte Dateien:** Bis zu 300 der größten Dateien und Pakete ab der eingestellten Größe, mit Pfad, Größe, Änderungsdatum und Art.
@@ -749,7 +762,7 @@ Ist ein Ordner gesperrt, prüft die Suche die übrigen Speicherorte weiter. Unte
 
 Das schreibgeschützte macOS-System, lokale Schnappschüsse und ausgelassene Bereiche lassen sich keinem gemessenen Ordner zuordnen.
 
-Unter **Leserechte** siehst du, welche Ordner die laufende App bei der Prüfung öffnen konnte. Auch mit erteiltem Festplattenvollzugriff kann macOS einzelne Ordner sperren. Das Ergebnis des Ordnerscans führt die tatsächlich übersprungenen Ordner auf.
+Unter **Leserechte** siehst du, welche Ordner die laufende App bei der Prüfung öffnen konnte. Auch mit erteiltem Festplattenvollzugriff kann macOS einzelne Ordner sperren. Unter dem Suchergebnis steht eine kurze Zusammenfassung mit der Anzahl je Grund. Fehlende Leserechte, andere Laufwerke und bewusst ausgelassene Orte wie der Papierkorb werden getrennt gezählt.
 
 1. Klicke im Reiter **Speicherplatz** auf **Aktualisieren**.
 2. Klappe **Leserechte** auf.
