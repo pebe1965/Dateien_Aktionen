@@ -98,7 +98,7 @@ static NSString *findPythonExecutable(NSString *appDir) {
         self.backendTask = [[NSTask alloc] init];
         self.backendTask.launchPath = pyCmd;
         self.backendTask.currentDirectoryPath = appDir;
-        self.backendTask.arguments = @[@"gui.py", @"--no-browser"];
+        self.backendTask.arguments = @[@"-B", @"gui.py", @"--no-browser"];
         
         NSMutableDictionary *env = [[[NSProcessInfo processInfo] environment] mutableCopy];
         NSString *curPath = env[@"PATH"] ?: @"/usr/bin:/bin:/usr/sbin:/sbin";

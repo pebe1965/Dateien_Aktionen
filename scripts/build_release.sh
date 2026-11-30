@@ -60,7 +60,7 @@ fi
 # macOS erläutert damit die Freigabe für Finder-Aktionen wie „Papierkorb leeren“.
 plutil -replace NSAppleEventsUsageDescription -string "Dateien_Aktionen fragt den Finder nach dem Papierkorb und leert ihn auf deine Bestätigung." "$APP_BUNDLE/Contents/Info.plist"
 
-# Nativer App-Launcher (Cocoa + WebKit) kompilieren & Bundle ad-hoc signieren
+# Nativen App-Launcher kompilieren und mit der festen Release-Identität signieren.
 echo "🔨 Kompiliere nativen App-Launcher (Cocoa + WebKit Universal 2)..."
 clang -fobjc-arc -framework Cocoa -framework WebKit -mmacosx-version-min=12.0 -arch arm64 -arch x86_64 -O2 \
     "$PROJECT_DIR/bin/launcher.m" -o "$APP_BUNDLE/Contents/MacOS/launcher"
@@ -68,7 +68,13 @@ chmod +x "$APP_BUNDLE/Contents/MacOS/launcher"
 chmod +x "$PROJECT_DIR/Dateien_Aktionen.command"
 rm -f "$APP_DIR/bin/"*.m "$APP_DIR/bin/"*.swift 2>/dev/null || true
 xattr -cr "$APP_BUNDLE" 2>/dev/null || true
-codesign --force --deep --sign - "$APP_BUNDLE" 2>/dev/null || true
+SIGNATUR="Developer ID Application: Peter Berthold (5CJ8KT7GS2)"
+for HELFER in "$APP_DIR/bin/icloud_download" "$APP_DIR/bin/vision_ocr"; do
+    codesign --force --options runtime --timestamp --sign "$SIGNATUR" "$HELFER"
+done
+codesign --force --options runtime --timestamp --sign "$SIGNATUR" \
+    --entitlements "$PROJECT_DIR/scripts/launcher.entitlements" "$APP_BUNDLE"
+codesign --verify --deep --strict --all-architectures "$APP_BUNDLE"
 
 # 3. DMG erstellen
 echo "💿 2. Erstelle macOS Disk Image (Dateien_Aktionen.dmg)..."

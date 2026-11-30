@@ -516,6 +516,20 @@ Der Reiter **Speicherplatz** zeigt, was auf deiner Festplatte den Platz belegt, 
 
 > Hinweis: Das Programm räumt nur in deinem Benutzerordner auf. Alles außerhalb wird angezeigt, aber nie gelöscht.
 
+### Freigaben einrichten
+
+macOS speichert deine Freigaben für die App. Beim Wechsel von einer älteren Ausgabe auf die mit der Entwickler-ID signierte App kann macOS erneut fragen.
+
+1. Öffne die installierte App aus „Programme“.
+2. Öffne **Speicherplatz**.
+3. Klicke unter **Freigaben einrichten** auf **Festplattenvollzugriff öffnen**.
+4. Füge **Dateien_Aktionen** über das Pluszeichen hinzu, falls sie in der Liste fehlt.
+5. Aktiviere den Schalter für **Dateien_Aktionen**.
+6. Beende die App vollständig.
+7. Öffne sie erneut aus „Programme“.
+
+Wenn macOS gesondert nach Fotos fragt, führt **Fotos-Freigabe öffnen** zur passenden Einstellung. Erteile dort den gewünschten Zugriff, wenn die App aufgeführt ist. Einzelne Ordner können auch mit Festplattenvollzugriff gesperrt bleiben.
+
 ### Die Systemfestplatte untersuchen
 
 1. Öffne **Speicherplatz**.

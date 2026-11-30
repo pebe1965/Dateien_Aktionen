@@ -1290,6 +1290,24 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(resp).encode("utf-8"))
             return
 
+        if url.path == "/api/speicher/freigaben":
+            bereiche = {"festplatte": "Privacy_AllFiles", "fotos": "Privacy_Photos"}
+            bereich = params.get("bereich") if isinstance(params, dict) else None
+            if not isinstance(bereich, str) or bereich not in bereiche:
+                self.send_error_response("Unbekannte Datenschutz-Einstellung.")
+                return
+            try:
+                subprocess.run(["/usr/bin/open", "x-apple.systempreferences:com.apple.preference.security?"
+                                + bereiche[bereich]], check=True, timeout=10)
+            except (OSError, subprocess.SubprocessError):
+                self.send_error_response("Öffne in den Systemeinstellungen den Bereich Datenschutz & Sicherheit.")
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"ok":true}')
+            return
+
         if url.path == "/api/speicher/scan":
             try:
                 antwort = speicher.starte_scan(
