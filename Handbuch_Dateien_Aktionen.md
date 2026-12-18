@@ -83,6 +83,7 @@ Oben steht immer die **Ordnerauswahl** mit den beiden Knöpfen „1. Katalogisie
 | Steuer | Belege mit Steuer-Tag |
 | Sicherung | Sicherungsaufträge und Wiederherstellen |
 | Speicherplatz | Systemfestplatte durchsuchen, große Dateien nach Art und Programme finden und Zwischenspeicher prüfen |
+| Fotos (Mediathek) | Apple Fotos-Mediathek nach Zeitraum, Ort, Art, Album und Größe filtern, Alben anlegen, sicher löschen und auf externe Laufwerke kopieren |
 | Handbuch | Dieses Handbuch |
 | Protokoll & Rückgängig | Frühere Aktionen zurücknehmen |
 | Einstellungen | KI, Ordnungssystem, Namensstil, Updates |
@@ -651,7 +652,45 @@ Zum Zurückholen muss der Eintrag noch im Papierkorb und sein ursprünglicher Pl
 - Der Autopilot löscht nie von selbst etwas.
 - Doppelte Dateien sucht der Reiter **Duplikate-Manager**; dort findest du auch ähnliche Fotos.
 
-## 13. Protokoll & Rückgängig
+## 13. Fotos (Mediathek)
+
+Mit dem Bereich **Fotos (Mediathek)** durchsuchst und bearbeitest du deine Apple Fotos-Mediathek (einschließlich iCloud-Fotos) gezielt nach Kriterien, die Apple Fotos selbst nicht oder nur umständlich anbietet. Über die Schaltfläche **Fotos** oben rechts in der Kopfzeile springst du von überall direkt dorthin.
+
+> Voraussetzung: Beim ersten Einlesen fragt macOS einmalig nach der Freigabe für deine Fotos-Mediathek. Ohne diese Freigabe kann das Programm keine Fotos lesen oder ändern. Falls du den Zugriff zuvor abgelehnt hast, öffne **Systemeinstellungen -> Datenschutz & Sicherheit -> Fotos** und aktiviere Dateien_Aktionen.
+
+### Mediathek einlesen
+
+1. Klicke oben rechts auf **Fotos** oder wähle den Reiter **Fotos (Mediathek)**.
+2. Klicke auf **Mediathek einlesen**.
+3. Warte kurz, bis Fotos, Videos und Alben katalogisiert sind. Der Stand wird zwischengespeichert, sodass das Filtern danach sofort reagiert.
+
+### Nach Zeit, Ort, Art, Album und Größe filtern
+
+Alle Filter lassen sich frei kombinieren:
+
+- **Schnellfilter-Karten:** Ein Klick zeigt sofort alle **Screenshots**, **Videos** (größte zuerst), **Ohne Album** (noch unsortierte Medien), **Favoriten** oder **Speicherfresser** über 20 MB.
+- **Zeitraum:** Wähle ein Start- und Enddatum (**Von – Bis**), filtere nach **Älter als** (z. B. 30 Tage oder 1 Jahr) oder zeige gezielt Medien **Ohne Aufnahmedatum**.
+- **Ort und Umkreis:** Gib einen Ortsnamen (z. B. eine Stadt, Region oder Insel) ein, wähle den Umkreis in Kilometern und klicke auf **Suchen**. Darunter erscheinen klickbare Schaltflächen für deine häufigsten Aufnahmeorte. Über **GPS-Status** findest du auch Fotos ohne Ortsangabe.
+- **Album und Sortierung:** Filtere nach einem bestimmten Album oder nach **In keinem Album (unsortiert)**. Sortiere nach Datum oder nach Dateigröße (**Größte zuerst** zeigt sofort die größten Speicherfresser).
+
+### Fotos auf ein externes Laufwerk oder in einen Ordner kopieren
+
+Originale, die nur in iCloud liegen, lädt das Programm beim Kopieren automatisch in voller Qualität nach. Die Originale in Apple Fotos bleiben dabei unverändert.
+
+1. Wähle einzelne Fotos per Klick (oder mit gedrückter Umschalttaste einen ganzen Bereich) oder nutze **Seite wählen** bzw. **Alle Treffer wählen**.
+2. Klicke auf **Auf Laufwerk / Ordner kopieren**.
+3. Wähle ein angeschlossenes externes Laufwerk aus der Schnellliste oder klicke auf **Durchsuchen…** für einen beliebigen Zielordner.
+4. Lege die gewünschte **Ordnerstruktur** (z. B. `Jahr / Monat` oder `Jahr / Album`) und das **Dateiformat** (**Original unverändert** oder **Kompatibles JPEG**) fest.
+5. Lass den Haken bei **Bereits vorhandene Dateien am Ziel überspringen** gesetzt, wenn du denselben Zielordner später erneut aktualisieren willst.
+6. Klicke auf **Jetzt kopieren**. Der Fortschrittsbalken zeigt den aktuellen Stand und lässt sich jederzeit abbrechen.
+
+### Alben anlegen, Favoriten setzen und sicher löschen
+
+- **In Album:** Legt ausgewählte Treffer in ein bestehendes Album oder erstellt direkt ein neues Album in Apple Fotos.
+- **Favorit:** Markiert alle ausgewählten Fotos mit einem Herz.
+- **Löschen:** Verschiebt ausgewählte Fotos und Videos in **Zuletzt gelöscht** (30 Tage wiederherstellbar). macOS bittet dabei immer noch einmal um Bestätigung. Bei aktivem iCloud-Fotos verschwinden die gelöschten Bilder danach automatisch auch vom iPhone.
+
+## 14. Protokoll & Rückgängig
 
 Jede Aktion, die Dateien umbenennt, verschiebt oder kopiert, wird festgehalten: Anwenden aus der Vorschau, Autopilot, Projekt abschließen, Steuer-Belege kopieren, Wiederherstellen aus einer Sicherung.
 
@@ -669,7 +708,7 @@ Verschobene Dateien kommen an ihren alten Ort und erhalten ihren alten Namen. Ko
 - **Gesetzte Finder-Tags** bleiben an der Datei.
 - **Dateien, die du danach selbst verschoben hast:** Das Programm findet sie nicht mehr und überspringt sie.
 
-## 14. Einstellungen
+## 15. Einstellungen
 
 ### KI-Provider
 
@@ -702,7 +741,7 @@ Basisordner, Grundstruktur, Einrichtungsassistent und Sortiermodus. Siehe Kapite
 
 Zeigt die installierte Version und sucht auf Wunsch nach einer neueren. Siehe Kapitel 16.
 
-## 15. Datenschutz und Sicherheit
+## 16. Datenschutz und Sicherheit
 
 ### Was den Mac verlässt
 
@@ -725,7 +764,7 @@ Einstellungen, Zugangscode, Verlauf und Sicherungsaufträge liegen in deinem Ben
 - Vorhandene Dateien überschreiben.
 - Der Autopilot leert den Papierkorb nicht. Du kannst ihn im Reiter **Speicherplatz** selbst leeren.
 
-## 16. Updates
+## 17. Updates
 
 Das Programm prüft beim Start, ob eine neuere Version vorliegt. Gibt es eine, erscheint oben „Update verfügbar!“.
 
@@ -751,7 +790,7 @@ Der Knopf „Jetzt direkt updaten“ erscheint nur, wenn das Programm aus dem Or
 
 In den Einstellungen kannst du mit „Auf GitHub nach Updates suchen“ jederzeit selbst nachsehen.
 
-## 17. Problemlösungen
+## 18. Problemlösungen
 
 ### Der Katalog oder die Vorschau findet keine Dateien
 
@@ -830,7 +869,7 @@ In allen Fällen bleibt die bisherige Version unverändert und funktioniert weit
 
 Das Programm vollständig beenden und neu starten.
 
-## 18. Begriffe
+## 19. Begriffe
 
 | Begriff | Erklärung |
 | --- | --- |
@@ -852,7 +891,7 @@ Das Programm vollständig beenden und neu starten.
 | Vorschau | Zeigt geplante Änderungen, bevor etwas passiert |
 | Zugangscode | Code aus dem NotionaryAtlas-Marketplace, der die KI freischaltet |
 
-## 19. Für Fortgeschrittene: die Kommandozeile
+## 20. Für Fortgeschrittene: die Kommandozeile
 
 Alle Kernfunktionen gibt es auch im Terminal. Die Befehle führst du im Programmordner aus.
 

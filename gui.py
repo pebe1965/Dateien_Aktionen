@@ -34,6 +34,7 @@ from organizer import (
 import backup
 import speicher
 import wartung
+import fotos
 from watcher import (
     GLOBAL_WATCHER, load_autopilot_config, save_autopilot_config,
     install_launch_agent, uninstall_launch_agent, is_launch_agent_installed
@@ -334,6 +335,35 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(speicher.status(mit_ergebnis=mit_ergebnis)).encode("utf-8"))
             return
 
+        if url.path == "/api/fotos/status":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(fotos.status()).encode("utf-8"))
+            return
+
+        if url.path == "/api/fotos/thumb":
+            query = parse_qs(url.query)
+            asset_id = query.get("id", [""])[0]
+            try:
+                max_px = int(query.get("px", ["360"])[0])
+            except ValueError:
+                max_px = 360
+            max_px = max(80, min(1200, max_px))
+            try:
+                pfad = fotos.hole_thumbnail(asset_id, max_px=max_px)
+                daten = pfad.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "image/jpeg")
+                self.send_header("Content-Length", str(len(daten)))
+                self.send_header("Cache-Control", "private, max-age=86400")
+                self.end_headers()
+                self.wfile.write(daten)
+            except (fotos.FotosFehler, OSError):
+                self.send_response(404)
+                self.end_headers()
+            return
+
         if url.path == "/api/eingang":
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -480,6 +510,65 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     shutil.copyfileobj(f, self.wfile)
             except Exception:
                 pass
+            return
+
+        if url.path.startswith("/api/fotos/"):
+            aktion = url.path[len("/api/fotos/"):]
+            try:
+                if aktion == "berechtigung":
+                    antwort = fotos.berechtigung_pruefen(anfragen=True)
+                elif aktion == "scan":
+                    antwort = fotos.starte_scan()
+                elif aktion == "abfrage":
+                    antwort = fotos.abfrage(params if isinstance(params, dict) else {})
+                elif aktion == "ort_suche":
+                    antwort = {"ok": True, "treffer": fotos.suche_ort((params or {}).get("q", ""))}
+                elif aktion == "loeschen":
+                    antwort = fotos.loesche_fotos((params or {}).get("ids") or [])
+                elif aktion == "album":
+                    antwort = fotos.zu_album_hinzufuegen(
+                        (params or {}).get("ids") or [],
+                        album_id=(params or {}).get("album_id", ""),
+                        neuer_name=(params or {}).get("neuer_name", ""),
+                    )
+                elif aktion == "favorit":
+                    antwort = fotos.setze_favorit(
+                        (params or {}).get("ids") or [],
+                        wert=bool((params or {}).get("wert", True)),
+                    )
+                elif aktion == "export":
+                    antwort = fotos.starte_export(
+                        (params or {}).get("ids") or [],
+                        ziel_ordner=(params or {}).get("ziel", ""),
+                        struktur=(params or {}).get("struktur", "jahr_monat"),
+                        format_typ=(params or {}).get("format", "original"),
+                        ueberspringen=bool((params or {}).get("ueberspringen", True)),
+                        datum_im_namen=bool((params or {}).get("datum_im_namen", False)),
+                    )
+                elif aktion == "export_abbrechen":
+                    antwort = fotos.abbrechen_export()
+                elif aktion == "oeffnen":
+                    antwort = fotos.oeffne_fotos_app()
+                elif aktion == "freigaben":
+                    subprocess.run(
+                        ["open", "x-apple.systempreferences:com.apple.preference.security?Privacy_Photos"],
+                        check=False,
+                    )
+                    antwort = {"ok": True}
+                else:
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+            except fotos.FotosFehler as exc:
+                self.send_error_response(str(exc))
+                return
+            except Exception as exc:
+                self.send_error_response(f"Fehler bei Fotos-Aktion: {exc}")
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(antwort).encode("utf-8"))
             return
 
         self.send_response(404)
@@ -1384,6 +1473,65 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     antwort = wartung.bearbeite(params)
             except (speicher.SpeicherFehler, OSError, RuntimeError) as exc:
                 self.send_error_response(str(exc))
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(antwort).encode("utf-8"))
+            return
+
+        if url.path.startswith("/api/fotos/"):
+            aktion = url.path[len("/api/fotos/"):]
+            try:
+                if aktion == "berechtigung":
+                    antwort = fotos.berechtigung_pruefen(anfragen=True)
+                elif aktion == "scan":
+                    antwort = fotos.starte_scan()
+                elif aktion == "abfrage":
+                    antwort = fotos.abfrage(params if isinstance(params, dict) else {})
+                elif aktion == "ort_suche":
+                    antwort = {"ok": True, "treffer": fotos.suche_ort((params or {}).get("q", ""))}
+                elif aktion == "loeschen":
+                    antwort = fotos.loesche_fotos((params or {}).get("ids") or [])
+                elif aktion == "album":
+                    antwort = fotos.zu_album_hinzufuegen(
+                        (params or {}).get("ids") or [],
+                        album_id=(params or {}).get("album_id", ""),
+                        neuer_name=(params or {}).get("neuer_name", ""),
+                    )
+                elif aktion == "favorit":
+                    antwort = fotos.setze_favorit(
+                        (params or {}).get("ids") or [],
+                        wert=bool((params or {}).get("wert", True)),
+                    )
+                elif aktion == "export":
+                    antwort = fotos.starte_export(
+                        (params or {}).get("ids") or [],
+                        ziel_ordner=(params or {}).get("ziel", ""),
+                        struktur=(params or {}).get("struktur", "jahr_monat"),
+                        format_typ=(params or {}).get("format", "original"),
+                        ueberspringen=bool((params or {}).get("ueberspringen", True)),
+                        datum_im_namen=bool((params or {}).get("datum_im_namen", False)),
+                    )
+                elif aktion == "export_abbrechen":
+                    antwort = fotos.abbrechen_export()
+                elif aktion == "oeffnen":
+                    antwort = fotos.oeffne_fotos_app()
+                elif aktion == "freigaben":
+                    subprocess.run(
+                        ["open", "x-apple.systempreferences:com.apple.preference.security?Privacy_Photos"],
+                        check=False,
+                    )
+                    antwort = {"ok": True}
+                else:
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+            except fotos.FotosFehler as exc:
+                self.send_error_response(str(exc))
+                return
+            except Exception as exc:
+                self.send_error_response(f"Fehler bei Fotos-Aktion: {exc}")
                 return
             self.send_response(200)
             self.send_header("Content-Type", "application/json")

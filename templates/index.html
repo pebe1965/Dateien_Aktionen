@@ -99,6 +99,9 @@
                 <span id="update-badge" class="hidden px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer transition flex items-center gap-1 shadow-xs animate-pulse" onclick="openUpdateModal()">✨ Update verfügbar!</span>
                 <span id="badge-ocr" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">OCR: Lädt...</span>
                 <span id="badge-ai" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">KI: Lädt...</span>
+                <button onclick="openTab('fotos', true)" id="btn-header-fotos" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition flex items-center gap-1.5 shadow-xs" title="Direkt in die Apple Fotos-Mediathek springen">
+                    📸 Fotos
+                </button>
                 <button onclick="openTab('settings')" class="p-2 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-slate-100 transition">
                     ⚙️ Einstellungen
                 </button>
@@ -183,6 +186,11 @@
                     <span class="werkzeug-icon" aria-hidden="true">◔</span>
                     <span class="werkzeug-text"><strong>Speicherplatz</strong><small>Platzbelegung prüfen, Caches und Apps entfernen.</small></span>
                     <span id="tab-badge-speicher" class="hidden px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">0</span>
+                </button>
+                <button type="button" class="tab-btn" id="tab-btn-fotos" onclick="openTab('fotos')">
+                    <span class="werkzeug-icon" aria-hidden="true">◪</span>
+                    <span class="werkzeug-text"><strong>Fotos (Mediathek)</strong><small>Nach Zeit, Ort &amp; Größe filtern, Alben, löschen &amp; exportieren.</small></span>
+                    <span id="tab-badge-fotos" class="hidden px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">0</span>
                 </button>
             </section>
             <section aria-labelledby="werkzeug-gruppe-2">
@@ -1091,7 +1099,369 @@
                 </div>
             </div>
         </div>
+
+        <!-- ==================== TAB: FOTOS (APPLE MEDIATHEK) ==================== -->
+        <div id="tab-fotos" class="tab-content hidden space-y-5">
+            <!-- Kopfzeile -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-bold text-slate-800 text-lg flex items-center gap-2">
+                        📸 Apple Fotos-Mediathek (iCloud-Fotos)
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1" id="fotos-subtitel">
+                        Filtere nach Zeitraum, Ort, Screenshots, Videos oder fehlenden Alben — kopiere Originale auf externe Laufwerke, lege Alben an oder lösche sicher in „Zuletzt gelöscht“.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="fotosStarteScan()" id="btn-fotos-scan" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition shadow-xs flex items-center gap-1.5">
+                        🔄 Mediathek einlesen
+                    </button>
+                    <button onclick="fotosOeffneApp()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">
+                        🖼️ Fotos.app öffnen
+                    </button>
+                </div>
+            </div>
+
+            <!-- Berechtigungs-Hinweis -->
+            <div id="fotos-perm-box" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h4 class="font-bold text-amber-900 text-sm">🔒 Zugriff auf Apple Fotos erforderlich</h4>
+                    <p id="fotos-perm-text" class="text-xs text-amber-800 mt-1">
+                        Damit Dateien_Aktionen deine Fotos-Mediathek einlesen, Alben anlegen und Fotos exportieren oder sicher löschen kann, braucht macOS einmalig deine Freigabe.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="fotosAnfragen()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-semibold transition">
+                        🔓 Zugriff anfragen
+                    </button>
+                    <button onclick="fotosOeffneFreigaben()" class="px-4 py-2 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-semibold transition">
+                        ⚙️ Systemeinstellungen → Fotos
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scan-Fortschritt -->
+            <div id="fotos-scan-box" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex items-center gap-3 text-sm text-indigo-900">
+                <div class="animate-spin rounded-full h-5 w-5 border-2 border-indigo-600 border-t-transparent flex-none"></div>
+                <span id="fotos-scan-text" class="font-medium">Lese Apple Fotos-Mediathek ein…</span>
+            </div>
+
+            <!-- Export-Fortschritt -->
+            <div id="fotos-export-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="text-sm font-semibold text-emerald-900" id="fotos-export-titel">💾 Export läuft…</div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="fotosExportAbbrechen()" id="btn-fotos-export-cancel" class="px-3 py-1 bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold">Abbrechen</button>
+                        <button onclick="document.getElementById('fotos-export-box').classList.add('hidden')" id="btn-fotos-export-close" class="hidden px-3 py-1 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-semibold">Schließen</button>
+                    </div>
+                </div>
+                <div class="w-full h-2.5 bg-emerald-100 rounded-full overflow-hidden">
+                    <div id="fotos-export-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width:0%"></div>
+                </div>
+                <div class="text-xs text-emerald-800 flex flex-wrap justify-between gap-2">
+                    <span id="fotos-export-detail">Vorbereitung…</span>
+                    <span id="fotos-export-ziel" class="font-mono text-emerald-700"></span>
+                </div>
+            </div>
+
+            <!-- Platzhalter vor erstem Scan -->
+            <div id="fotos-placeholder" class="text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300">
+                <div class="text-4xl mb-3">📸</div>
+                <h4 class="font-semibold text-slate-700 text-lg">Fotos-Mediathek noch nicht eingelesen</h4>
+                <p class="text-sm text-slate-500 mt-1 max-w-lg mx-auto">
+                    Klicke oben auf „Mediathek einlesen“, um alle iCloud-Fotos und Videos zu katalogisieren. Danach kannst du blitzschnell nach Zeitraum, Ort, Screenshots, Größe und Alben filtern.
+                </p>
+                <button onclick="fotosStarteScan()" class="mt-4 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition shadow-xs">
+                    🔄 Jetzt einlesen
+                </button>
+            </div>
+
+            <!-- Hauptbereich (nach Scan sichtbar) -->
+            <div id="fotos-main" class="hidden space-y-5">
+                <!-- Schnellfilter-Karten -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="fotos-quick-cards">
+                    <button onclick="fotosSchnellfilter('alle')" class="fotos-qcard bg-white hover:bg-indigo-50 border border-slate-200 rounded-xl p-3 text-left transition">
+                        <div class="text-xs text-slate-500">Alle Medien</div>
+                        <div class="text-lg font-bold text-slate-800" id="fq-alle">0</div>
+                        <div class="text-[11px] text-slate-400" id="fq-bytes">0 GB</div>
+                    </button>
+                    <button onclick="fotosSchnellfilter('screenshots')" class="fotos-qcard bg-white hover:bg-indigo-50 border border-slate-200 rounded-xl p-3 text-left transition">
+                        <div class="text-xs text-slate-500">📱 Screenshots</div>
+                        <div class="text-lg font-bold text-indigo-700" id="fq-screenshots">0</div>
+                        <div class="text-[11px] text-slate-400">Bildschirmfotos</div>
+                    </button>
+                    <button onclick="fotosSchnellfilter('videos')" class="fotos-qcard bg-white hover:bg-indigo-50 border border-slate-200 rounded-xl p-3 text-left transition">
+                        <div class="text-xs text-slate-500">🎬 Videos</div>
+                        <div class="text-lg font-bold text-slate-800" id="fq-videos">0</div>
+                        <div class="text-[11px] text-slate-400">Größte zuerst</div>
+                    </button>
+                    <button onclick="fotosSchnellfilter('ohne_album')" class="fotos-qcard bg-white hover:bg-amber-50 border border-slate-200 rounded-xl p-3 text-left transition">
+                        <div class="text-xs text-slate-500">📂 Ohne Album</div>
+                        <div class="text-lg font-bold text-amber-700" id="fq-ohne-album">0</div>
+                        <div class="text-[11px] text-slate-400">Noch unsortiert</div>
+                    </button>
+                    <button onclick="fotosSchnellfilter('favoriten')" class="fotos-qcard bg-white hover:bg-rose-50 border border-slate-200 rounded-xl p-3 text-left transition">
+                        <div class="text-xs text-slate-500">⭐ Favoriten</div>
+                        <div class="text-lg font-bold text-rose-600" id="fq-favoriten">0</div>
+                        <div class="text-[11px] text-slate-400">Mit Herz markiert</div>
+                    </button>
+                    <button onclick="fotosSchnellfilter('gross')" class="fotos-qcard bg-white hover:bg-emerald-50 border border-slate-200 rounded-xl p-3 text-left transition">
+                        <div class="text-xs text-slate-500">💾 Speicherfresser</div>
+                        <div class="text-lg font-bold text-emerald-700">&gt; 20 MB</div>
+                        <div class="text-[11px] text-slate-400">Nach Größe sortiert</div>
+                    </button>
+                </div>
+
+                <!-- Kombinierbare Profi-Filter -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <!-- Typ -->
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Medienart</label>
+                            <select id="fotos-typ" onchange="fotosAbfragen(1)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                                <option value="alle">Alle Fotos &amp; Videos</option>
+                                <option value="fotos">Nur Fotos</option>
+                                <option value="videos">Nur Videos</option>
+                                <option value="screenshots">Screenshots (Bildschirmfotos)</option>
+                                <option value="live">Live Photos</option>
+                                <option value="panorama">Panoramen</option>
+                                <option value="burst">Serienbilder (Bursts)</option>
+                                <option value="portrait">Porträt</option>
+                                <option value="favoriten">Favoriten</option>
+                            </select>
+                        </div>
+                        <!-- Album -->
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Album</label>
+                            <select id="fotos-album" onchange="fotosAbfragen(1)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                                <option value="">Alle Alben</option>
+                                <option value="__ohne__">⚠ In keinem Album (unsortiert)</option>
+                            </select>
+                        </div>
+                        <!-- Zeitraum Von / Bis -->
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Zeitraum (Von – Bis)</label>
+                            <div class="flex items-center gap-1.5">
+                                <input type="date" id="fotos-von" onchange="fotosAbfragen(1)" class="w-1/2 px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                                <input type="date" id="fotos-bis" onchange="fotosAbfragen(1)" class="w-1/2 px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                            </div>
+                        </div>
+                        <!-- Alter & Sortierung -->
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Älter als</label>
+                                <select id="fotos-aelter" onchange="fotosAbfragen(1)" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                                    <option value="0">Beliebig</option>
+                                    <option value="30">30 Tage</option>
+                                    <option value="90">3 Monate</option>
+                                    <option value="180">6 Monate</option>
+                                    <option value="365">1 Jahr</option>
+                                    <option value="730">2 Jahre</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Sortierung</label>
+                                <select id="fotos-sort" onchange="fotosAbfragen(1)" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                                    <option value="datum_desc">Neueste zuerst</option>
+                                    <option value="datum_asc">Älteste zuerst</option>
+                                    <option value="groesse_desc">Größte zuerst</option>
+                                    <option value="groesse_asc">Kleinste zuerst</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Zweite Filterzeile: Ortssuche, Mindestgröße, Dateiname -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-100 items-end">
+                        <div class="md:col-span-5">
+                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">📍 Nach Ort &amp; Umkreis suchen</label>
+                            <div class="flex gap-1.5">
+                                <input type="text" id="fotos-ort-input" onkeydown="if(event.key==='Enter') fotosSucheOrt()" placeholder="z. B. München, Gardasee, Mallorca…" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                                <select id="fotos-ort-radius" onchange="if(fotosOrtAktiv) fotosAbfragen(1)" class="px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                                    <option value="5">5 km</option>
+                                    <option value="15">15 km</option>
+                                    <option value="25" selected>25 km</option>
+                                    <option value="50">50 km</option>
+                                    <option value="100">100 km</option>
+                                    <option value="250">250 km</option>
+                                </select>
+                                <button onclick="fotosSucheOrt()" class="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-semibold whitespace-nowrap">📍 Suchen</button>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">GPS-Status</label>
+                            <select id="fotos-ort-modus" onchange="fotosOrtModusGeaendert()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                                <option value="">Alle</option>
+                                <option value="mit">Nur mit GPS-Ort</option>
+                                <option value="ohne">Ohne GPS-Ort</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Mindestgröße (MB)</label>
+                            <input type="number" id="fotos-min-mb" min="0" step="5" placeholder="0" onchange="fotosAbfragen(1)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                        </div>
+                        <div class="md:col-span-3 flex gap-1.5">
+                            <div class="flex-1">
+                                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Name / Album</label>
+                                <input type="text" id="fotos-suche" oninput="fotosSucheDebounced()" placeholder="Filtern…" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                            </div>
+                            <button onclick="fotosResetFilter()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-medium self-end whitespace-nowrap" title="Alle Filter zurücksetzen">✕ Reset</button>
+                        </div>
+                    </div>
+
+                    <!-- Aktiver Ort + Häufigste Orte (Klick-Chips) -->
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1" id="fotos-orte-zeile">
+                        <span id="fotos-ort-aktiv" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-600 text-white text-xs font-semibold"></span>
+                        <span class="text-[11px] font-semibold text-slate-400 mr-1" id="fotos-orte-label">Häufige Orte:</span>
+                        <div id="fotos-orte-chips" class="flex flex-wrap gap-1.5"></div>
+                        <label class="ml-auto inline-flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer">
+                            <input type="checkbox" id="fotos-ohne-datum" onchange="fotosAbfragen(1)" class="rounded border-slate-300">
+                            <span>Ohne Aufnahmedatum</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Sticky Aktionsleiste -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 sticky top-[76px] z-30 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span id="fotos-treffer-info" class="font-bold text-slate-800 text-sm">0 Treffer</span>
+                        <span id="fotos-auswahl-info" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 font-semibold hidden">0 ausgewählt</span>
+                        <button onclick="fotosWaehleSeite()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">Seite wählen</button>
+                        <button onclick="fotosWaehleAlleTreffer()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">Alle Treffer wählen</button>
+                        <button onclick="fotosAuswahlLeeren()" id="btn-fotos-deselect" class="hidden px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg font-medium">Auswahl aufheben</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="fotosOeffneExportModal()" id="btn-fotos-export" disabled class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                            💾 Auf Laufwerk / Ordner kopieren
+                        </button>
+                        <button onclick="fotosOeffneAlbumModal()" id="btn-fotos-album" disabled class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                            📚 In Album
+                        </button>
+                        <button onclick="fotosSetzeFavorit(true)" id="btn-fotos-fav" disabled class="px-3 py-2 bg-amber-50 hover:bg-amber-100 disabled:opacity-40 text-amber-800 border border-amber-200 rounded-xl text-xs font-semibold transition">
+                            ⭐ Favorit
+                        </button>
+                        <button onclick="fotosLoescheAuswahl()" id="btn-fotos-delete" disabled class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                            🗑️ Löschen
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Galerie-Raster -->
+                <div id="fotos-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+
+                <!-- Pagination -->
+                <div id="fotos-pager" class="flex items-center justify-between bg-white rounded-xl p-3 border border-slate-200 text-xs">
+                    <button onclick="fotosAbfragen(fotosSeite - 1)" id="btn-fotos-prev" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 rounded-lg font-semibold">← Vorherige</button>
+                    <span id="fotos-pager-info" class="text-slate-600 font-medium">Seite 1 von 1</span>
+                    <button onclick="fotosAbfragen(fotosSeite + 1)" id="btn-fotos-next" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 rounded-lg font-semibold">Nächste →</button>
+                </div>
+            </div>
+        </div>
     </main>
+
+    <!-- MODAL: FOTOS EXPORTIEREN (EXTERNE PLATTE / ORDNER) -->
+    <div id="fotos-export-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4" onclick="if(event.target === this) fotosSchliesseExportModal()">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-200">
+            <div class="p-4 px-6 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h3 class="font-bold text-slate-800 text-base">💾 Fotos auf Laufwerk oder Ordner kopieren</h3>
+                <button onclick="fotosSchliesseExportModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">✕</button>
+            </div>
+            <div class="p-6 space-y-4 text-sm">
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs" id="fotos-export-summary"></div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Angeschlossene externe Laufwerke / Schnellziele</label>
+                    <div id="fotos-laufwerke-liste" class="flex flex-wrap gap-2 mb-2"></div>
+                    <div class="flex gap-2">
+                        <input type="text" id="fotos-export-ziel" placeholder="/Volumes/MeinePlatte/Fotos_Sicherung" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono bg-slate-50">
+                        <button onclick="fotosPickExportOrdner()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold whitespace-nowrap">📂 Durchsuchen…</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Ordnerstruktur am Ziel</label>
+                        <select id="fotos-export-struktur" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                            <option value="jahr_monat">Jahr / Monat (z. B. 2025/2025-08/)</option>
+                            <option value="jahr">Nur nach Jahr (z. B. 2025/)</option>
+                            <option value="jahr_album">Jahr / Album (z. B. 2025/Urlaub/)</option>
+                            <option value="flach">Alle direkt in einen Ordner</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Dateiformat</label>
+                        <select id="fotos-export-format" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                            <option value="original">Original unverändert (HEIC / MOV)</option>
+                            <option value="jpeg">Kompatibles JPEG (Bilder als .jpg)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="fotos-export-skip" checked class="rounded border-slate-300">
+                        <span>Bereits vorhandene Dateien am Ziel überspringen (ideal für wiederholte Sicherungen)</span>
+                    </label>
+                    <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="fotos-export-datum-name" class="rounded border-slate-300">
+                        <span>Aufnahmedatum vor den Dateinamen setzen (z. B. <code>2025-08-14_IMG_1234.HEIC</code>)</span>
+                    </label>
+                </div>
+                <p class="text-[11px] text-slate-500">
+                    Originale, die nur in iCloud liegen, werden beim Kopieren automatisch in voller Qualität geladen. Das originale Aufnahmedatum bleibt erhalten.
+                </p>
+            </div>
+            <div class="p-4 px-6 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+                <button onclick="fotosSchliesseExportModal()" class="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700">Abbrechen</button>
+                <button onclick="fotosStarteExport()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-xs">💾 Jetzt kopieren</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: IN ALBUM EINSORTIEREN / NEUES ALBUM -->
+    <div id="fotos-album-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4" onclick="if(event.target === this) fotosSchliesseAlbumModal()">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+            <div class="p-4 px-6 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h3 class="font-bold text-slate-800 text-base">📚 Fotos in Album legen</h3>
+                <button onclick="fotosSchliesseAlbumModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">✕</button>
+            </div>
+            <div class="p-6 space-y-4 text-sm">
+                <p class="text-xs text-slate-600" id="fotos-album-summary"></p>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Neues Album anlegen</label>
+                    <input type="text" id="fotos-album-neu" placeholder="z. B. Gardasee 2025" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div class="text-center text-[11px] text-slate-400 font-semibold">— ODER bestehendes Album wählen —</div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Bestehendes Album</label>
+                    <select id="fotos-album-wahl" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option value="">— Album auswählen —</option>
+                    </select>
+                </div>
+            </div>
+            <div class="p-4 px-6 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+                <button onclick="fotosSchliesseAlbumModal()" class="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700">Abbrechen</button>
+                <button onclick="fotosSpeichereAlbum()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs">📚 Zu Album hinzufügen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: FOTO-GROSSVORSCHAU -->
+    <div id="fotos-preview-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4" onclick="if(event.target === this) fotosSchliesseVorschau()">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="p-3 px-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="font-bold text-slate-800 text-sm truncate" id="fotos-pv-titel">Foto</div>
+                <button onclick="fotosSchliesseVorschau()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">✕</button>
+            </div>
+            <div class="flex-1 bg-slate-900 flex items-center justify-center overflow-hidden min-h-[300px] max-h-[65vh]">
+                <img id="fotos-pv-img" src="" alt="Vorschau" class="max-w-full max-h-[65vh] object-contain">
+            </div>
+            <div class="p-4 px-5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div id="fotos-pv-meta" class="text-slate-600 space-y-0.5"></div>
+                <div class="flex gap-2">
+                    <button onclick="fotosOeffneApp()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold">🖼️ In Fotos.app</button>
+                    <button onclick="fotosVorschauLoeschen()" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-semibold">🗑️ Löschen</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL: AUS SICHERUNG WIEDERHERSTELLEN -->
     <div id="wh-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4" onclick="if(event.target === this) schliesseWiederherstellen()">
@@ -1477,20 +1847,28 @@
 
         let currentActiveTab = 'catalog';
 
-        function openTab(tabId) {
+        function openTab(tabId, scrollToPanel = false) {
             currentActiveTab = tabId;
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.querySelectorAll('.tab-btn[aria-current]').forEach(btn => btn.removeAttribute('aria-current'));
-            document.getElementById('tab-' + tabId).classList.remove('hidden');
-            document.getElementById('tab-btn-' + tabId).setAttribute('aria-current', 'page');
+            const panel = document.getElementById('tab-' + tabId);
+            if (panel) panel.classList.remove('hidden');
+            const tabBtn = document.getElementById('tab-btn-' + tabId);
+            if (tabBtn) tabBtn.setAttribute('aria-current', 'page');
 
             if (tabId === 'history') loadHistory();
             if (tabId === 'projekte') ladeProjekte();
             if (tabId === 'steuer') ladeSteuer();
             if (tabId === 'sicherung') ladeSicherung();
             if (tabId === 'speicher') ladeSpeicherBasis();
+            if (tabId === 'fotos') ladeFotosStatus();
             if (tabId === 'handbuch') ladeHandbuch();
             if (tabId === 'autopilot') loadAutopilotStatus(true);
+
+            if (scrollToPanel && panel) {
+                panel.style.scrollMarginTop = (document.querySelector('header')?.offsetHeight || 72) + 'px';
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         }
 
         document.querySelector('.werkzeuge').addEventListener('click', event => {
@@ -5055,6 +5433,715 @@
                 console.error(e);
             } finally {
                 hideLoading();
+            }
+        }
+
+        // ==================== FOTOS (APPLE MEDIATHEK) ====================
+        let fotosSeite = 1;
+        let fotosSeitenGesamt = 1;
+        let fotosAktuelleItems = [];
+        let fotosAlleTrefferIds = [];
+        let fotosAuswahl = new Set();
+        let fotosLetzterKlickIdx = -1;
+        let fotosAlbenListe = [];
+        let fotosLaufwerke = [];
+        let fotosOrtAktiv = null; // {name, lat, lon}
+        let fotosScanTimer = null;
+        let fotosExportTimer = null;
+        let fotosSucheTimeout = null;
+        let fotosVorschauItem = null;
+
+        function fotosFormatBytes(bytes) {
+            const b = Number(bytes) || 0;
+            if (b >= 1024 ** 3) return (b / (1024 ** 3)).toFixed(2).replace('.', ',') + ' GB';
+            if (b >= 1024 ** 2) return (b / (1024 ** 2)).toFixed(1).replace('.', ',') + ' MB';
+            if (b >= 1024) return Math.round(b / 1024) + ' KB';
+            return b + ' B';
+        }
+
+        function fotosFormatDauer(sek) {
+            const s = Math.round(Number(sek) || 0);
+            if (s <= 0) return '';
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return m + ':' + String(r).padStart(2, '0');
+        }
+
+        async function ladeFotosStatus() {
+            try {
+                const res = await fetch('/api/fotos/status');
+                const st = await res.json();
+                fotosLaufwerke = st.laufwerke || [];
+
+                const badge = document.getElementById('tab-badge-fotos');
+                if (st.anzahl > 0) {
+                    badge.textContent = st.anzahl.toLocaleString('de-DE');
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+
+                const permBox = document.getElementById('fotos-perm-box');
+                const permText = document.getElementById('fotos-perm-text');
+                if (st.berechtigung === 'denied' || st.berechtigung === 'restricted') {
+                    permText.textContent = 'Der Zugriff auf Apple Fotos ist derzeit gesperrt. Öffne die Systemeinstellungen → Datenschutz & Sicherheit → Fotos und aktiviere Dateien_Aktionen.';
+                    permBox.classList.remove('hidden');
+                } else if (st.berechtigung === 'not_determined') {
+                    permText.textContent = 'Klicke auf „Zugriff anfragen“ oder „Mediathek einlesen“, um macOS einmalig den Zugriff auf deine Fotos-Mediathek zu erlauben.';
+                    permBox.classList.remove('hidden');
+                } else {
+                    permBox.classList.add('hidden');
+                }
+
+                if (st.scan && st.scan.laeuft) {
+                    fotosZeigeScanStatus(st.scan);
+                    fotosStarteScanPolling();
+                } else {
+                    document.getElementById('fotos-scan-box').classList.add('hidden');
+                }
+
+                if (st.export && st.export.laeuft) {
+                    fotosAktualisiereExportBox(st.export);
+                    fotosStarteExportPolling();
+                }
+
+                if (st.hat_index) {
+                    document.getElementById('fotos-placeholder').classList.add('hidden');
+                    document.getElementById('fotos-main').classList.remove('hidden');
+                    if (st.gescannt_am) {
+                        document.getElementById('fotos-subtitel').textContent =
+                            'Stand: ' + st.gescannt_am.replace('T', ' ') + ' · ' + st.anzahl.toLocaleString('de-DE') + ' Medien · ' + st.alben_anzahl + ' Alben';
+                    }
+                    await fotosAbfragen(fotosSeite);
+                } else {
+                    document.getElementById('fotos-placeholder').classList.remove('hidden');
+                    document.getElementById('fotos-main').classList.add('hidden');
+                }
+            } catch (e) {
+                console.error('Fotos-Status Fehler:', e);
+            }
+        }
+
+        async function fotosAnfragen() {
+            try {
+                const res = await fetch('/api/fotos/berechtigung', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+                const data = await res.json();
+                if (data.status === 'authorized' || data.status === 'limited') {
+                    document.getElementById('fotos-perm-box').classList.add('hidden');
+                    await fotosStarteScan();
+                } else {
+                    await ladeFotosStatus();
+                }
+            } catch (e) {
+                alert('Fehler bei der Fotos-Berechtigung: ' + e.message);
+            }
+        }
+
+        async function fotosOeffneFreigaben() {
+            await fetch('/api/fotos/freigaben', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+        }
+
+        async function fotosOeffneApp() {
+            await fetch('/api/fotos/oeffnen', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+        }
+
+        function fotosZeigeScanStatus(scan) {
+            const box = document.getElementById('fotos-scan-box');
+            const txt = document.getElementById('fotos-scan-text');
+            box.classList.remove('hidden');
+            txt.textContent = scan.phase || 'Lese Apple Fotos-Mediathek ein…';
+        }
+
+        async function fotosStarteScan() {
+            const btn = document.getElementById('btn-fotos-scan');
+            btn.disabled = true;
+            try {
+                const res = await fetch('/api/fotos/scan', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+                const data = await res.json();
+                if (data.error) {
+                    alert(data.error);
+                    btn.disabled = false;
+                    return;
+                }
+                fotosZeigeScanStatus({ phase: 'Lese Apple Fotos-Mediathek und Alben ein…' });
+                fotosStarteScanPolling();
+            } catch (e) {
+                alert('Scan konnte nicht gestartet werden: ' + e.message);
+                btn.disabled = false;
+            }
+        }
+
+        function fotosStarteScanPolling() {
+            if (fotosScanTimer) clearInterval(fotosScanTimer);
+            fotosScanTimer = setInterval(async () => {
+                try {
+                    const res = await fetch('/api/fotos/status');
+                    const st = await res.json();
+                    if (st.scan && st.scan.laeuft) {
+                        fotosZeigeScanStatus(st.scan);
+                    } else {
+                        clearInterval(fotosScanTimer);
+                        fotosScanTimer = null;
+                        document.getElementById('btn-fotos-scan').disabled = false;
+                        document.getElementById('fotos-scan-box').classList.add('hidden');
+                        if (st.scan && st.scan.fehler) {
+                            alert(st.scan.fehler);
+                        }
+                        await ladeFotosStatus();
+                    }
+                } catch (e) {
+                    clearInterval(fotosScanTimer);
+                    fotosScanTimer = null;
+                    document.getElementById('btn-fotos-scan').disabled = false;
+                }
+            }, 900);
+        }
+
+        function fotosSucheDebounced() {
+            if (fotosSucheTimeout) clearTimeout(fotosSucheTimeout);
+            fotosSucheTimeout = setTimeout(() => fotosAbfragen(1), 220);
+        }
+
+        function fotosSchnellfilter(modus) {
+            fotosResetFilter(false);
+            if (modus === 'screenshots') {
+                document.getElementById('fotos-typ').value = 'screenshots';
+            } else if (modus === 'videos') {
+                document.getElementById('fotos-typ').value = 'videos';
+                document.getElementById('fotos-sort').value = 'groesse_desc';
+            } else if (modus === 'ohne_album') {
+                document.getElementById('fotos-album').value = '__ohne__';
+            } else if (modus === 'favoriten') {
+                document.getElementById('fotos-typ').value = 'favoriten';
+            } else if (modus === 'gross') {
+                document.getElementById('fotos-min-mb').value = '20';
+                document.getElementById('fotos-sort').value = 'groesse_desc';
+            }
+            fotosAbfragen(1);
+        }
+
+        function fotosResetFilter(neuLaden = true) {
+            document.getElementById('fotos-typ').value = 'alle';
+            document.getElementById('fotos-album').value = '';
+            document.getElementById('fotos-von').value = '';
+            document.getElementById('fotos-bis').value = '';
+            document.getElementById('fotos-aelter').value = '0';
+            document.getElementById('fotos-sort').value = 'datum_desc';
+            document.getElementById('fotos-ort-input').value = '';
+            document.getElementById('fotos-ort-modus').value = '';
+            document.getElementById('fotos-min-mb').value = '';
+            document.getElementById('fotos-suche').value = '';
+            document.getElementById('fotos-ohne-datum').checked = false;
+            fotosOrtAktiv = null;
+            fotosZeigeOrtBadge();
+            if (neuLaden) fotosAbfragen(1);
+        }
+
+        function fotosOrtModusGeaendert() {
+            const m = document.getElementById('fotos-ort-modus').value;
+            if (m) {
+                fotosOrtAktiv = null;
+                fotosZeigeOrtBadge();
+            }
+            fotosAbfragen(1);
+        }
+
+        function fotosZeigeOrtBadge() {
+            const el = document.getElementById('fotos-ort-aktiv');
+            if (!fotosOrtAktiv) {
+                el.classList.add('hidden');
+                el.innerHTML = '';
+                return;
+            }
+            const rad = document.getElementById('fotos-ort-radius').value || '25';
+            el.innerHTML = '📍 ' + escHtml(fotosOrtAktiv.name) + ' (± ' + escHtml(rad) + ' km) ' +
+                '<button onclick="fotosOrtZuruecksetzen()" class="ml-1 hover:text-amber-200 font-bold" title="Ortsfilter entfernen">✕</button>';
+            el.classList.remove('hidden');
+        }
+
+        function fotosOrtZuruecksetzen() {
+            fotosOrtAktiv = null;
+            document.getElementById('fotos-ort-input').value = '';
+            fotosZeigeOrtBadge();
+            fotosAbfragen(1);
+        }
+
+        async function fotosSucheOrt() {
+            const q = document.getElementById('fotos-ort-input').value.trim();
+            if (!q) {
+                fotosOrtZuruecksetzen();
+                return;
+            }
+            try {
+                const res = await fetch('/api/fotos/ort_suche', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ q })
+                });
+                const data = await res.json();
+                if (!res.ok || data.error) {
+                    alert(data.error || 'Ort wurde nicht gefunden.');
+                    return;
+                }
+                const erster = (data.treffer || [])[0];
+                if (!erster) {
+                    alert('Kein passender Ort gefunden.');
+                    return;
+                }
+                fotosOrtAktiv = { name: erster.name, lat: erster.lat, lon: erster.lon };
+                document.getElementById('fotos-ort-modus').value = '';
+                fotosZeigeOrtBadge();
+                await fotosAbfragen(1);
+            } catch (e) {
+                alert('Ortssuche fehlgeschlagen: ' + e.message);
+            }
+        }
+
+        function fotosWaehleOrtChip(lat, lon, label) {
+            fotosOrtAktiv = { name: label, lat: Number(lat), lon: Number(lon) };
+            document.getElementById('fotos-ort-input').value = label;
+            document.getElementById('fotos-ort-modus').value = '';
+            fotosZeigeOrtBadge();
+            fotosAbfragen(1);
+        }
+
+        async function fotosAbfragen(seite = 1) {
+            fotosSeite = Math.max(1, seite);
+            const payload = {
+                typ: document.getElementById('fotos-typ').value,
+                album: document.getElementById('fotos-album').value,
+                von: document.getElementById('fotos-von').value,
+                bis: document.getElementById('fotos-bis').value,
+                aelter_tage: Number(document.getElementById('fotos-aelter').value) || 0,
+                ohne_datum: document.getElementById('fotos-ohne-datum').checked,
+                ort_filter: fotosOrtAktiv ? 'umkreis' : document.getElementById('fotos-ort-modus').value,
+                lat: fotosOrtAktiv ? fotosOrtAktiv.lat : null,
+                lon: fotosOrtAktiv ? fotosOrtAktiv.lon : null,
+                radius_km: Number(document.getElementById('fotos-ort-radius').value) || 25,
+                min_mb: Number(document.getElementById('fotos-min-mb').value) || 0,
+                suche: document.getElementById('fotos-suche').value.trim(),
+                sort: document.getElementById('fotos-sort').value,
+                seite: fotosSeite,
+                pro_seite: 120
+            };
+            fotosZeigeOrtBadge();
+
+            try {
+                const res = await fetch('/api/fotos/abfrage', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!data.hat_index) return;
+
+                fotosAktuelleItems = data.items || [];
+                fotosAlleTrefferIds = data.alle_ids || [];
+                fotosSeitenGesamt = data.seiten_gesamt || 1;
+                fotosAlbenListe = data.albums || [];
+
+                // Statistik-Karten
+                const s = data.statistik || {};
+                document.getElementById('fq-alle').textContent = (s.gesamt || 0).toLocaleString('de-DE');
+                document.getElementById('fq-bytes').textContent = fotosFormatBytes(s.gesamt_bytes || 0);
+                document.getElementById('fq-screenshots').textContent = (s.screenshots || 0).toLocaleString('de-DE');
+                document.getElementById('fq-videos').textContent = (s.videos || 0).toLocaleString('de-DE');
+                document.getElementById('fq-ohne-album').textContent = (s.ohne_album || 0).toLocaleString('de-DE');
+                document.getElementById('fq-favoriten').textContent = (s.favoriten || 0).toLocaleString('de-DE');
+
+                // Album-Dropdown aktualisieren (Auswahl beibehalten)
+                const albSel = document.getElementById('fotos-album');
+                const bisherAlb = albSel.value;
+                albSel.innerHTML = '<option value="">Alle Alben</option>' +
+                    '<option value="__ohne__">⚠ In keinem Album (unsortiert)</option>' +
+                    fotosAlbenListe.map(a =>
+                        '<option value="' + escHtml(a.id) + '">' + escHtml(a.title) + ' (' + (a.count || 0) + ')</option>'
+                    ).join('');
+                albSel.value = bisherAlb;
+
+                // Orte-Chips
+                const chipsEl = document.getElementById('fotos-orte-chips');
+                const orte = data.orte || [];
+                if (orte.length === 0) {
+                    document.getElementById('fotos-orte-label').classList.add('hidden');
+                    chipsEl.innerHTML = '';
+                } else {
+                    document.getElementById('fotos-orte-label').classList.remove('hidden');
+                    chipsEl.innerHTML = orte.slice(0, 10).map(o =>
+                        '<button type="button" onclick="fotosWaehleOrtChip(' + o.lat + ',' + o.lon + ',\'' + escHtml(o.label).replace(/'/g, '&#39;') + '\')" ' +
+                        'class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-[11px] font-medium transition">' +
+                        escHtml(o.label) + ' <span class="text-slate-400">(' + o.count + ')</span></button>'
+                    ).join('');
+                }
+
+                // Treffer-Info
+                document.getElementById('fotos-treffer-info').textContent =
+                    (data.gesamt || 0).toLocaleString('de-DE') + ' Treffer · ' + fotosFormatBytes(data.gesamt_bytes || 0);
+
+                // Pager
+                document.getElementById('fotos-pager-info').textContent =
+                    'Seite ' + fotosSeite + ' von ' + fotosSeitenGesamt;
+                document.getElementById('btn-fotos-prev').disabled = fotosSeite <= 1;
+                document.getElementById('btn-fotos-next').disabled = fotosSeite >= fotosSeitenGesamt;
+
+                fotosRenderGrid();
+                fotosAktualisiereAuswahlUI();
+            } catch (e) {
+                console.error('Fotos-Abfrage Fehler:', e);
+            }
+        }
+
+        function fotosRenderGrid() {
+            const grid = document.getElementById('fotos-grid');
+            if (!fotosAktuelleItems.length) {
+                grid.innerHTML = '<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-sm text-slate-500">Keine Fotos für die gewählten Filter gefunden.</div>';
+                return;
+            }
+            grid.innerHTML = fotosAktuelleItems.map((it, idx) => {
+                const sel = fotosAuswahl.has(it.id);
+                const subs = it.subtypes || [];
+                const isVideo = it.type === 'video';
+                const isScreen = subs.includes('screenshot');
+                const datumKurz = (it.date || '').slice(0, 10) || 'Ohne Datum';
+                const thumbUrl = '/api/fotos/thumb?id=' + encodeURIComponent(it.id) + '&px=360';
+                const badges = [];
+                if (isVideo) badges.push('<span class="px-1.5 py-0.5 rounded bg-slate-900/75 text-white text-[10px] font-semibold">🎬 ' + escHtml(fotosFormatDauer(it.dur)) + '</span>');
+                if (isScreen) badges.push('<span class="px-1.5 py-0.5 rounded bg-indigo-600/90 text-white text-[10px] font-semibold">📱</span>');
+                if (it.fav) badges.push('<span class="px-1.5 py-0.5 rounded bg-rose-600/90 text-white text-[10px] font-semibold">★</span>');
+                if (it.lat !== undefined && it.lat !== null) badges.push('<span class="px-1.5 py-0.5 rounded bg-emerald-700/80 text-white text-[10px]" title="Hat GPS-Ort">📍</span>');
+
+                return '<div data-idx="' + idx + '" onclick="fotosKlickKarte(event,' + idx + ')" ' +
+                    'class="group relative bg-white rounded-xl overflow-hidden border-2 transition cursor-pointer select-none ' +
+                    (sel ? 'border-indigo-600 ring-2 ring-indigo-200' : 'border-slate-200 hover:border-slate-300') + '">' +
+                    '<div class="aspect-square bg-slate-100 relative overflow-hidden">' +
+                        '<img src="' + thumbUrl + '" loading="lazy" alt="' + escHtml(it.filename) + '" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-200" onerror="this.style.opacity=0.2">' +
+                        '<div class="absolute top-2 left-2">' +
+                            '<span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold shadow ' +
+                            (sel ? 'bg-indigo-600 text-white' : 'bg-white/90 text-slate-400 border border-slate-300') + '">' + (sel ? '✓' : '') + '</span>' +
+                        '</div>' +
+                        '<button type="button" onclick="event.stopPropagation(); fotosOeffneVorschau(' + idx + ')" title="Großansicht" class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 px-1.5 py-0.5 rounded-md bg-slate-900/70 text-white text-[11px] transition">🔍</button>' +
+                        '<div class="absolute bottom-1.5 left-1.5 right-1.5 flex flex-wrap gap-1">' + badges.join('') + '</div>' +
+                    '</div>' +
+                    '<div class="p-2 text-[11px] leading-tight space-y-0.5">' +
+                        '<div class="font-semibold text-slate-700 truncate" title="' + escHtml(it.filename) + '">' + escHtml(it.filename) + '</div>' +
+                        '<div class="text-slate-400 flex justify-between gap-1"><span>' + escHtml(datumKurz) + '</span><span>' + escHtml(fotosFormatBytes(it.size)) + '</span></div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function fotosKlickKarte(ev, idx) {
+            const it = fotosAktuelleItems[idx];
+            if (!it) return;
+            if (ev.shiftKey && fotosLetzterKlickIdx >= 0) {
+                const start = Math.min(fotosLetzterKlickIdx, idx);
+                const ende = Math.max(fotosLetzterKlickIdx, idx);
+                for (let i = start; i <= ende; i++) {
+                    if (fotosAktuelleItems[i]) fotosAuswahl.add(fotosAktuelleItems[i].id);
+                }
+            } else {
+                if (fotosAuswahl.has(it.id)) fotosAuswahl.delete(it.id);
+                else fotosAuswahl.add(it.id);
+            }
+            fotosLetzterKlickIdx = idx;
+            fotosRenderGrid();
+            fotosAktualisiereAuswahlUI();
+        }
+
+        function fotosWaehleSeite() {
+            fotosAktuelleItems.forEach(it => fotosAuswahl.add(it.id));
+            fotosRenderGrid();
+            fotosAktualisiereAuswahlUI();
+        }
+
+        function fotosWaehleAlleTreffer() {
+            fotosAlleTrefferIds.forEach(id => fotosAuswahl.add(id));
+            fotosRenderGrid();
+            fotosAktualisiereAuswahlUI();
+        }
+
+        function fotosAuswahlLeeren() {
+            fotosAuswahl.clear();
+            fotosLetzterKlickIdx = -1;
+            fotosRenderGrid();
+            fotosAktualisiereAuswahlUI();
+        }
+
+        function fotosAktualisiereAuswahlUI() {
+            const n = fotosAuswahl.size;
+            const info = document.getElementById('fotos-auswahl-info');
+            const btnDesel = document.getElementById('btn-fotos-deselect');
+            if (n > 0) {
+                info.textContent = n.toLocaleString('de-DE') + ' ausgewählt';
+                info.classList.remove('hidden');
+                btnDesel.classList.remove('hidden');
+            } else {
+                info.classList.add('hidden');
+                btnDesel.classList.add('hidden');
+            }
+            ['btn-fotos-export', 'btn-fotos-album', 'btn-fotos-fav', 'btn-fotos-delete'].forEach(id => {
+                document.getElementById(id).disabled = n === 0;
+            });
+        }
+
+        async function fotosLoescheAuswahl() {
+            const ids = Array.from(fotosAuswahl);
+            if (!ids.length) return;
+            if (!confirm(ids.length + ' ausgewählte Fotos/Videos in „Zuletzt gelöscht“ verschieben?\n\nSie bleiben dort 30 Tage wiederherstellbar und werden über iCloud auch vom iPhone entfernt. macOS fragt danach noch einmal zur Bestätigung.')) {
+                return;
+            }
+            showLoading('Lösche ' + ids.length + ' Medien in Apple Fotos…', 'Bitte ggf. den macOS-Dialog bestätigen.');
+            try {
+                const res = await fetch('/api/fotos/loeschen', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ ids })
+                });
+                const data = await res.json();
+                if (!res.ok || data.error) {
+                    alert(data.error || 'Löschen fehlgeschlagen.');
+                    return;
+                }
+                fotosAuswahl.clear();
+                alert('✓ ' + data.geloescht + ' Medien wurden in „Zuletzt gelöscht“ verschoben.');
+                await fotosAbfragen(fotosSeite);
+            } catch (e) {
+                alert('Fehler beim Löschen: ' + e.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function fotosSetzeFavorit(wert) {
+            const ids = Array.from(fotosAuswahl);
+            if (!ids.length) return;
+            try {
+                const res = await fetch('/api/fotos/favorit', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ ids, wert })
+                });
+                const data = await res.json();
+                if (!res.ok || data.error) {
+                    alert(data.error || 'Favorit konnte nicht gesetzt werden.');
+                    return;
+                }
+                await fotosAbfragen(fotosSeite);
+            } catch (e) {
+                alert('Fehler: ' + e.message);
+            }
+        }
+
+        // --- Album-Modal ---
+        function fotosOeffneAlbumModal() {
+            const n = fotosAuswahl.size;
+            if (!n) return;
+            document.getElementById('fotos-album-summary').textContent =
+                n.toLocaleString('de-DE') + ' ausgewählte Medien einem neuen oder bestehenden Apple-Fotos-Album hinzufügen:';
+            document.getElementById('fotos-album-neu').value = '';
+            const sel = document.getElementById('fotos-album-wahl');
+            sel.innerHTML = '<option value="">— Album auswählen —</option>' +
+                fotosAlbenListe.map(a =>
+                    '<option value="' + escHtml(a.id) + '">' + escHtml(a.title) + ' (' + (a.count || 0) + ')</option>'
+                ).join('');
+            document.getElementById('fotos-album-modal').classList.remove('hidden');
+        }
+
+        function fotosSchliesseAlbumModal() {
+            document.getElementById('fotos-album-modal').classList.add('hidden');
+        }
+
+        async function fotosSpeichereAlbum() {
+            const ids = Array.from(fotosAuswahl);
+            const neuerName = document.getElementById('fotos-album-neu').value.trim();
+            const albumId = document.getElementById('fotos-album-wahl').value;
+            if (!neuerName && !albumId) {
+                alert('Bitte einen neuen Albumnamen eingeben oder ein bestehendes Album wählen.');
+                return;
+            }
+            showLoading('Füge Fotos zum Album hinzu…', '');
+            try {
+                const res = await fetch('/api/fotos/album', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ ids, album_id: albumId, neuer_name: neuerName })
+                });
+                const data = await res.json();
+                if (!res.ok || data.error) {
+                    alert(data.error || 'Album-Aktion fehlgeschlagen.');
+                    return;
+                }
+                fotosSchliesseAlbumModal();
+                alert('✓ ' + data.hinzugefuegt + ' Medien zum Album „' + data.album_titel + '“ hinzugefügt.');
+                await fotosAbfragen(fotosSeite);
+            } catch (e) {
+                alert('Fehler: ' + e.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // --- Export-Modal ---
+        async function fotosOeffneExportModal() {
+            const n = fotosAuswahl.size;
+            if (!n) return;
+            document.getElementById('fotos-export-summary').textContent =
+                n.toLocaleString('de-DE') + ' ausgewählte Medien werden kopiert (die Originale in Apple Fotos bleiben unverändert erhalten).';
+            // Externe Laufwerke frisch abfragen
+            try {
+                const res = await fetch('/api/fotos/status');
+                const st = await res.json();
+                fotosLaufwerke = st.laufwerke || [];
+            } catch (e) {}
+
+            const lwBox = document.getElementById('fotos-laufwerke-liste');
+            if (!fotosLaufwerke.length) {
+                lwBox.innerHTML = '<span class="text-xs text-slate-400">Kein externes Laufwerk angeschlossen — wähle unten einen beliebigen Zielordner.</span>';
+            } else {
+                lwBox.innerHTML = fotosLaufwerke.map(lw => {
+                    const info = lw.frei_gb !== null && lw.frei_gb !== undefined ? ' (' + lw.frei_gb + ' GB frei)' : '';
+                    const zielVorschlag = lw.typ === 'extern' ? (lw.pfad + '/Fotos_Export') : lw.pfad;
+                    return '<button type="button" onclick="document.getElementById(\'fotos-export-ziel\').value=\'' +
+                        escHtml(zielVorschlag).replace(/'/g, '&#39;') + '\'" ' +
+                        'class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 text-xs font-medium border border-slate-200">' +
+                        (lw.typ === 'extern' ? '💽 ' : '📥 ') + escHtml(lw.name) + escHtml(info) + '</button>';
+                }).join('');
+            }
+            document.getElementById('fotos-export-modal').classList.remove('hidden');
+        }
+
+        function fotosSchliesseExportModal() {
+            document.getElementById('fotos-export-modal').classList.add('hidden');
+        }
+
+        async function fotosPickExportOrdner() {
+            try {
+                const res = await fetch('/api/pick_folder', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+                const data = await res.json();
+                if (data.path) {
+                    document.getElementById('fotos-export-ziel').value = data.path;
+                }
+            } catch (e) {}
+        }
+
+        async function fotosStarteExport() {
+            const ids = Array.from(fotosAuswahl);
+            const ziel = document.getElementById('fotos-export-ziel').value.trim();
+            if (!ziel) {
+                alert('Bitte ein externes Laufwerk oder einen Zielordner angeben.');
+                return;
+            }
+            const payload = {
+                ids,
+                ziel,
+                struktur: document.getElementById('fotos-export-struktur').value,
+                format: document.getElementById('fotos-export-format').value,
+                ueberspringen: document.getElementById('fotos-export-skip').checked,
+                datum_im_namen: document.getElementById('fotos-export-datum-name').checked
+            };
+            try {
+                const res = await fetch('/api/fotos/export', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok || data.error) {
+                    alert(data.error || 'Export konnte nicht gestartet werden.');
+                    return;
+                }
+                fotosSchliesseExportModal();
+                document.getElementById('fotos-export-box').classList.remove('hidden');
+                fotosStarteExportPolling();
+            } catch (e) {
+                alert('Export-Fehler: ' + e.message);
+            }
+        }
+
+        function fotosAktualisiereExportBox(ex) {
+            const box = document.getElementById('fotos-export-box');
+            box.classList.remove('hidden');
+            const gesamt = Math.max(1, ex.gesamt || 1);
+            const pct = Math.min(100, Math.round(((ex.erledigt || 0) / gesamt) * 100));
+            document.getElementById('fotos-export-bar').style.width = pct + '%';
+            document.getElementById('fotos-export-titel').textContent = ex.laeuft
+                ? ('💾 Export läuft… (' + (ex.erledigt || 0) + ' / ' + ex.gesamt + ')')
+                : (ex.fehler ? '⚠️ Export mit Fehler beendet' : '✅ Export abgeschlossen');
+            document.getElementById('fotos-export-detail').textContent =
+                'Kopiert: ' + (ex.exportiert || 0) + ' · Übersprungen: ' + (ex.uebersprungen || 0) +
+                (ex.fehler_anzahl ? ' · Fehler: ' + ex.fehler_anzahl : '') +
+                (ex.aktuell ? ' · ' + ex.aktuell : '');
+            document.getElementById('fotos-export-ziel').textContent = ex.ziel || '';
+            document.getElementById('btn-fotos-export-cancel').classList.toggle('hidden', !ex.laeuft);
+            document.getElementById('btn-fotos-export-close').classList.toggle('hidden', !!ex.laeuft);
+        }
+
+        function fotosStarteExportPolling() {
+            if (fotosExportTimer) clearInterval(fotosExportTimer);
+            fotosExportTimer = setInterval(async () => {
+                try {
+                    const res = await fetch('/api/fotos/status');
+                    const st = await res.json();
+                    if (st.export) {
+                        fotosAktualisiereExportBox(st.export);
+                        if (!st.export.laeuft) {
+                            clearInterval(fotosExportTimer);
+                            fotosExportTimer = null;
+                        }
+                    }
+                } catch (e) {
+                    clearInterval(fotosExportTimer);
+                    fotosExportTimer = null;
+                }
+            }, 800);
+        }
+
+        async function fotosExportAbbrechen() {
+            await fetch('/api/fotos/export_abbrechen', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+        }
+
+        // --- Großvorschau ---
+        function fotosOeffneVorschau(idx) {
+            const it = fotosAktuelleItems[idx];
+            if (!it) return;
+            fotosVorschauItem = it;
+            document.getElementById('fotos-pv-titel').textContent = it.filename || 'Foto';
+            document.getElementById('fotos-pv-img').src = '/api/fotos/thumb?id=' + encodeURIComponent(it.id) + '&px=1200';
+            const albs = (it.album_namen || []).length ? it.album_namen.join(', ') : 'In keinem Album';
+            const gps = (it.lat !== undefined && it.lat !== null) ? (it.lat + ', ' + it.lon) : 'Kein GPS-Ort';
+            document.getElementById('fotos-pv-meta').innerHTML =
+                '<div><strong>Datum:</strong> ' + escHtml((it.date || 'Unbekannt').replace('T', ' ')) +
+                ' · <strong>Größe:</strong> ' + escHtml(fotosFormatBytes(it.size)) +
+                ' · <strong>Auflösung:</strong> ' + (it.w || 0) + '×' + (it.h || 0) + '</div>' +
+                '<div><strong>Alben:</strong> ' + escHtml(albs) + ' · <strong>GPS:</strong> ' + escHtml(gps) + '</div>';
+            document.getElementById('fotos-preview-modal').classList.remove('hidden');
+        }
+
+        function fotosSchliesseVorschau() {
+            document.getElementById('fotos-preview-modal').classList.add('hidden');
+            fotosVorschauItem = null;
+        }
+
+        async function fotosVorschauLoeschen() {
+            if (!fotosVorschauItem) return;
+            const id = fotosVorschauItem.id;
+            if (!confirm('Dieses Foto/Video in „Zuletzt gelöscht“ verschieben?')) return;
+            fotosSchliesseVorschau();
+            try {
+                const res = await fetch('/api/fotos/loeschen', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ ids: [id] })
+                });
+                const data = await res.json();
+                if (!res.ok || data.error) {
+                    alert(data.error || 'Löschen fehlgeschlagen.');
+                    return;
+                }
+                fotosAuswahl.delete(id);
+                await fotosAbfragen(fotosSeite);
+            } catch (e) {
+                alert('Fehler: ' + e.message);
             }
         }
 

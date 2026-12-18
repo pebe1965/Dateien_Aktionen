@@ -1,7 +1,7 @@
 {
   "slug": "dateien-aktionen",
   "github_repo": "pebe1965/Dateien_Aktionen",
-  "description": "Katalogisiere und sortiere Dateien, finde Dubletten und sichere deine Ordner auf Festplatte, NAS oder in der Cloud. Im Reiter Speicherplatz findest du große Dateien, räumst geprüfte Zwischenspeicher auf und entfernst Programme mit einzeln auswählbaren zugehörigen Daten.",
+  "description": "Katalogisiere und sortiere Dateien, finde Dubletten, prüfe Speicherplatz und sichere deine Ordner auf Festplatte, NAS oder in die Cloud. Im Bereich Fotos filterst du deine Apple Fotos-Mediathek nach Zeit, Ort, Art und Größe, legst Alben an, löschst sicher und kopierst Originale auf externe Laufwerke.",
   "integrations": [
     {
       "module": "Katalog & Dubletten",
@@ -12,12 +12,12 @@
       "description": "Liest Scans mit Apples Texterkennung, wertet bei Fotos und Medien Aufnahmedatum, Ort und Bildinhalt aus und schlägt Namen mit Datum, Absender und Thema vor – im Schema oder lesbar mit Leerzeichen und Umlauten."
     },
     {
-      "module": "Ordnungssystem & Projekte",
-      "description": "Legt Eingang, Projekte, Ablage und Archiv an; ein Assistent entwirft aus fünf Fragen passende Kategorien. Laufende Vorhaben bekommen einen eigenen Ordner, fertige wandern ins Archiv oder in die Ablage."
+      "module": "Apple Fotos-Mediathek",
+      "description": "Filtert iCloud-Fotos und Videos nach Zeitraum, Ort und Umkreis, Screenshots, fehlendem Album oder Dateigröße. Legt neue Alben an, verschiebt sicher in Zuletzt gelöscht und kopiert Originale strukturiert auf externe Laufwerke."
     },
     {
-      "module": "Finder-Tags & Ordner",
-      "description": "Setzt Finder-Tags und Spotlight-Kommentare, ergänzt vorhandene Tags und markiert steuerrelevante Belege mit „Steuer“ und Jahr; eine Übersicht sammelt sie je Jahr und kopiert sie auf Wunsch in einen Ordner."
+      "module": "Ordnungssystem, Projekte & Steuer",
+      "description": "Legt Eingang, Projekte, Ablage und Archiv an, ergänzt Finder-Tags und Spotlight-Kommentare und markiert steuerrelevante Belege je Jahr; eine Übersicht sammelt sie und kopiert sie auf Wunsch in einen Ordner."
     },
     {
       "module": "Autopilot",
@@ -25,7 +25,7 @@
     },
     {
       "module": "Speicherplatz",
-      "description": "Zeigt die Belegung als Kuchendiagramm und große Bilder, Videos, weitere Dateiarten und Programme nach Größe. Ordnet Funde ein, prüft Zwischenspeicher und Installationsdateien und öffnet die macOS-Freigaben. Hilft beim Deinstallieren."
+      "description": "Zeigt die Belegung als Kuchendiagramm und große Bilder, Videos, weitere Dateiarten und Programme nach Größe. Ordnet Funde ein, prüft Zwischenspeicher und Installationsdateien und hilft beim Deinstallieren."
     },
     {
       "module": "Sicherung",

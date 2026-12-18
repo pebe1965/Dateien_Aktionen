@@ -28,6 +28,7 @@ cp "$PROJECT_DIR/watcher.py" "$APP_DIR/"
 cp "$PROJECT_DIR/backup.py" "$APP_DIR/"
 cp "$PROJECT_DIR/speicher.py" "$APP_DIR/"
 cp "$PROJECT_DIR/wartung.py" "$APP_DIR/"
+cp "$PROJECT_DIR/fotos.py" "$APP_DIR/"
 cp "$PROJECT_DIR/updater.py" "$APP_DIR/"
 cp "$PROJECT_DIR/Handbuch_Dateien_Aktionen.md" "$APP_DIR/"
 cp "$PROJECT_DIR/ai_engine.py" "$APP_DIR/"
@@ -57,8 +58,15 @@ if find "$APP_BUNDLE" -name ".env" | grep -q .; then
     exit 1
 fi
 
-# macOS erläutert damit die Freigabe für Finder-Aktionen wie „Papierkorb leeren“.
+# macOS erläutert damit die Freigabe für Finder-Aktionen wie „Papierkorb leeren“ und Fotos-Zugriff.
 plutil -replace NSAppleEventsUsageDescription -string "Dateien_Aktionen fragt den Finder nach dem Papierkorb und leert ihn auf deine Bestätigung." "$APP_BUNDLE/Contents/Info.plist"
+plutil -replace NSPhotoLibraryUsageDescription -string "Dateien_Aktionen liest deine Fotos-Mediathek zum Filtern, Sichern auf externe Medien, Anlegen von Alben und sicheren Löschen." "$APP_BUNDLE/Contents/Info.plist"
+
+# Nativen Fotos-Helfer kompilieren (PhotoKit + CoreLocation Universal 2)
+echo "🔨 Kompiliere nativen Fotos-Helfer (PhotoKit + CoreLocation Universal 2)..."
+clang -fobjc-arc -framework Foundation -framework Photos -framework CoreLocation -framework AppKit -framework ImageIO -framework UniformTypeIdentifiers -mmacosx-version-min=12.0 -arch arm64 -arch x86_64 -O2 \
+    "$PROJECT_DIR/bin/fotos_helfer.m" -o "$APP_DIR/bin/fotos_helfer"
+chmod +x "$APP_DIR/bin/fotos_helfer"
 
 # Nativen App-Launcher kompilieren und mit der festen Release-Identität signieren.
 echo "🔨 Kompiliere nativen App-Launcher (Cocoa + WebKit Universal 2)..."
@@ -69,7 +77,7 @@ chmod +x "$PROJECT_DIR/Dateien_Aktionen.command"
 rm -f "$APP_DIR/bin/"*.m "$APP_DIR/bin/"*.swift 2>/dev/null || true
 xattr -cr "$APP_BUNDLE" 2>/dev/null || true
 SIGNATUR="Developer ID Application: Peter Berthold (5CJ8KT7GS2)"
-for HELFER in "$APP_DIR/bin/icloud_download" "$APP_DIR/bin/vision_ocr"; do
+for HELFER in "$APP_DIR/bin/icloud_download" "$APP_DIR/bin/vision_ocr" "$APP_DIR/bin/fotos_helfer"; do
     codesign --force --options runtime --timestamp --sign "$SIGNATUR" "$HELFER"
 done
 codesign --force --options runtime --timestamp --sign "$SIGNATUR" \
