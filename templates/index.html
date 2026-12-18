@@ -1338,12 +1338,12 @@
                         </div>
                     </div>
 
-                    <!-- Zweite Filterzeile: Ortssuche, Mindestgröße, Dateiname -->
+                    <!-- Zweite Filterzeile: Ortssuche, GPS, Größe, Auflösung, Dateiname -->
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-100 items-end">
-                        <div class="md:col-span-5">
+                        <div class="md:col-span-4">
                             <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">📍 Nach Ort &amp; Umkreis suchen</label>
                             <div class="flex gap-1.5">
-                                <input type="text" id="fotos-ort-input" onkeydown="if(event.key==='Enter') fotosSucheOrt()" placeholder="z. B. München, Gardasee, Mallorca…" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                                <input type="text" id="fotos-ort-input" onkeydown="if(event.key==='Enter') fotosSucheOrt()" placeholder="z. B. München, Gardasee…" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                                 <select id="fotos-ort-radius" onchange="if(fotosOrtAktiv) fotosAbfragen(1)" class="px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white">
                                     <option value="5">5 km</option>
                                     <option value="15">15 km</option>
@@ -1352,12 +1352,12 @@
                                     <option value="100">100 km</option>
                                     <option value="250">250 km</option>
                                 </select>
-                                <button onclick="fotosSucheOrt()" class="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-semibold whitespace-nowrap">📍 Suchen</button>
+                                <button onclick="fotosSucheOrt()" class="px-2.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-semibold whitespace-nowrap">📍</button>
                             </div>
                         </div>
                         <div class="md:col-span-2">
                             <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">GPS-Status</label>
-                            <select id="fotos-ort-modus" onchange="fotosOrtModusGeaendert()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                            <select id="fotos-ort-modus" onchange="fotosOrtModusGeaendert()" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white">
                                 <option value="">Alle</option>
                                 <option value="mit">Nur mit GPS-Ort</option>
                                 <option value="ohne">Ohne GPS-Ort</option>
@@ -1370,12 +1370,22 @@
                                 <input type="number" id="fotos-max-mb" min="0" step="0.1" placeholder="≤ Max" title="Maximalgröße in MB (kleiner oder gleich, z. B. 0.5 für kleine Bilder)" onchange="fotosAbfragen(1)" class="w-1/2 px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white">
                             </div>
                         </div>
-                        <div class="md:col-span-3 flex gap-1.5">
-                            <div class="flex-1">
+                        <div class="md:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Auflösung (Qualität)</label>
+                            <select id="fotos-max-mp" onchange="fotosAbfragen(1)" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white" title="Findet niedrig aufgelöste Bilder (funktioniert auch bei reinen iCloud-Fotos exakt)">
+                                <option value="0">Alle Auflösungen</option>
+                                <option value="0.5">&lt; 0,5 MP (Thumbnails)</option>
+                                <option value="1">&lt; 1 MP (sehr gering)</option>
+                                <option value="2">&lt; 2 MP (unter Full-HD)</option>
+                                <option value="5">&lt; 5 MP (mittel)</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2 flex gap-1.5">
+                            <div class="flex-1 min-w-0">
                                 <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Name / Album</label>
-                                <input type="text" id="fotos-suche" oninput="fotosSucheDebounced()" placeholder="Filtern…" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                                <input type="text" id="fotos-suche" oninput="fotosSucheDebounced()" placeholder="Filtern…" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
                             </div>
-                            <button onclick="fotosResetFilter()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-medium self-end whitespace-nowrap" title="Alle Filter zurücksetzen">✕ Reset</button>
+                            <button onclick="fotosResetFilter()" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-medium self-end whitespace-nowrap" title="Alle Filter zurücksetzen">✕</button>
                         </div>
                     </div>
 
@@ -5749,6 +5759,7 @@
             document.getElementById('fotos-ort-modus').value = '';
             document.getElementById('fotos-min-mb').value = '';
             document.getElementById('fotos-max-mb').value = '';
+            document.getElementById('fotos-max-mp').value = '0';
             document.getElementById('fotos-suche').value = '';
             document.getElementById('fotos-ohne-datum').checked = false;
             fotosOrtAktiv = null;
@@ -5839,6 +5850,7 @@
                 radius_km: Number(document.getElementById('fotos-ort-radius').value) || 25,
                 min_mb: Number(document.getElementById('fotos-min-mb').value) || 0,
                 max_mb: Number(document.getElementById('fotos-max-mb').value) || 0,
+                max_mp: Number(document.getElementById('fotos-max-mp').value) || 0,
                 suche: document.getElementById('fotos-suche').value.trim(),
                 sort: document.getElementById('fotos-sort').value,
                 seite: fotosSeite,
@@ -5950,6 +5962,7 @@
                     '<div class="p-2 text-[11px] leading-tight space-y-0.5">' +
                         '<div class="font-semibold text-slate-700 truncate" title="' + escHtml(it.filename) + '">' + escHtml(it.filename) + '</div>' +
                         '<div class="text-slate-400 flex justify-between gap-1"><span>' + escHtml(datumKurz) + '</span><span>' + escHtml(fotosFormatBytes(it.size)) + '</span></div>' +
+                        ((it.w && it.h) ? '<div class="text-[10px] text-slate-400">' + it.w + '×' + it.h + ' px</div>' : '') +
                         albumZeile +
                     '</div>' +
                 '</div>';

@@ -152,6 +152,11 @@ class TestFotosBackend(unittest.TestCase):
         self.assertEqual(res_klein["gesamt"], 2)
         self.assertEqual([i["id"] for i in res_klein["items"]], ["img-nodate", "scr-1"])
 
+        # Niedrige Auflösung (< 1 MP): nur img-nodate (1200x800 = 0.96 MP)
+        res_mp = fotos.abfrage({"max_mp": 1.0})
+        self.assertEqual(res_mp["gesamt"], 1)
+        self.assertEqual(res_mp["items"][0]["id"], "img-nodate")
+
     def test_export_plan_strukturen(self):
         ziel = Path(_TMP_DIR.name) / "export_test"
         plan_jm = fotos.baue_export_plan(

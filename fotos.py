@@ -478,6 +478,7 @@ def abfrage(params: Dict[str, Any]) -> dict:
     radius_km = float(params.get("radius_km") or 25.0)
     min_mb = float(params.get("min_mb") or 0.0)
     max_mb = float(params.get("max_mb") or 0.0)
+    max_mp = float(params.get("max_mp") or 0.0)
     suche = (params.get("suche") or "").strip().lower()
     sortierung = (params.get("sort") or "datum_desc").strip().lower()
     seite = max(1, int(params.get("seite") or 1))
@@ -562,12 +563,17 @@ def abfrage(params: Dict[str, Any]) -> dict:
             if haversine_km(lat_q, lon_q, ilat, ilon) > radius_km:
                 continue
 
-        # 5. Dateigröße (Min / Max)
+        # 5. Dateigröße (Min / Max) & Auflösung (Max Megapixel)
         sz = int(it.get("size") or 0)
         if min_bytes > 0 and sz < min_bytes:
             continue
         if max_bytes > 0 and sz > max_bytes:
             continue
+        if max_mp > 0:
+            pw = int(it.get("w") or 0)
+            ph = int(it.get("h") or 0)
+            if pw <= 0 or ph <= 0 or (pw * ph) / 1_000_000.0 > max_mp:
+                continue
 
         # 6. Dateiname / Albumname-Suche
         if suche:

@@ -671,7 +671,9 @@ Alle Filter lassen sich frei kombinieren:
 - **Schnellfilter-Karten:** Ein Klick zeigt sofort alle **Screenshots**, **Videos** (größte zuerst), **Ohne Album** (noch unsortierte Medien), **Favoriten** oder **Speicherfresser** über 20 MB.
 - **Zeitraum:** Wähle ein Start- und Enddatum (**Von – Bis**), filtere nach **Älter als** (z. B. 30 Tage oder 1 Jahr) oder zeige gezielt Medien **Ohne Aufnahmedatum**.
 - **Ort und Umkreis:** Gib einen Ortsnamen (z. B. eine Stadt, Region oder Insel) ein, wähle den Umkreis in Kilometern und klicke auf **Suchen**. Darunter erscheinen klickbare Schaltflächen für deine häufigsten Aufnahmeorte. Über **GPS-Status** findest du auch Fotos ohne Ortsangabe.
-- **Album, Größe und Sortierung:** Filtere nach einem bestimmten Album oder nach **In keinem Album (unsortiert)**. Über **Größe MB (≥ / ≤)** findest du sowohl große Speicherfresser als auch sehr kleine Dateien (z. B. `0,5` bei **≤ Max** für stark komprimierte Bilder geringer Qualität). Sortiere nach Datum oder nach Dateigröße.
+- **Album, Größe, Auflösung und Sortierung:** Filtere nach einem bestimmten Album oder nach **In keinem Album (unsortiert)**. Über **Größe MB (≥ / ≤)** findest du sowohl große Speicherfresser als auch sehr kleine Dateien. Über **Auflösung (Qualität)** filterst du gezielt nach Bildern mit geringer Pixelzahl (z. B. `< 1 MP` für Thumbnails oder alte Handyfotos — auch bei reinen iCloud-Fotos exakt). Sortiere nach Datum oder nach Dateigröße.
+
+> Hinweis zu iCloud-Fotos („Mac-Speicher optimieren“): Beim Einlesen, Filtern, Anzeigen von Vorschaubildern, bei der Duplikat-Suche sowie beim Ändern von Alben, Orten oder Löschen werden keine Originale aus der iCloud auf deinen Mac heruntergeladen. Nur beim gezielten Export auf ein externes Laufwerk oder in einen Ordner lädt das Programm die ausgewählten Originale direkt ins Ziel.
 
 ### Fotos auf ein externes Laufwerk oder in einen Ordner kopieren
 
