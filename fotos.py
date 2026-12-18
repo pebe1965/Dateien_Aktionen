@@ -1099,6 +1099,14 @@ def _bestes_original_sortkey(it: dict) -> tuple:
     )
 
 
+if hasattr(int, "bit_count"):
+    def _bit_count(x: int) -> int:
+        return x.bit_count()
+else:
+    def _bit_count(x: int) -> int:
+        return bin(x).count("1")
+
+
 def finde_duplikat_gruppen(items: List[dict], hashes: Dict[str, str], album_namen: Dict[str, str], modus: str = "exakt") -> List[dict]:
     """Gruppiert doppelte oder sehr ähnliche Fotos anhand ihrer 64-Bit-dHashes."""
     max_dist = 3 if modus == "exakt" else 7
@@ -1155,7 +1163,7 @@ def finde_duplikat_gruppen(items: List[dict], hashes: Dict[str, str], album_name
                 ha = eintraege[ia][0]
                 for b_pos in range(a_pos + 1, m):
                     ib = idxs[b_pos]
-                    if (ha ^ eintraege[ib][0]).bit_count() <= max_dist:
+                    if _bit_count(ha ^ eintraege[ib][0]) <= max_dist:
                         union(ia, ib)
 
     # Gruppen einsammeln
