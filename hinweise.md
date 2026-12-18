@@ -1,7 +1,7 @@
-## Neu in 1.18.3
+## Neu in 1.19.0
 
-- **Neuer Filter „Auflösung (Qualität)“ im Bereich „Fotos“:** Finde gezielt niedrig aufgelöste Bilder (`< 0,5 MP`, `< 1 MP`, `< 2 MP` oder `< 5 MP`) — ideal für kleine Thumbnails, alte Handyfotos oder stark verkleinerte Web-/Messenger-Bilder. Funktioniert auch bei reinen iCloud-Fotos („Mac-Speicher optimieren“) 100 % zuverlässig.
-- **Pixel-Auflösung direkt auf jeder Bildkarte:** Jede Karte zeigt jetzt zusätzlich die Auflösung (z. B. `4032×3024 px` oder `640×480 px`), sodass du sofort auf einen Blick erkennst, ob ein kleines Bild wirklich niedrig aufgelöst ist.
-- **Handbuch ergänzt:** Hinweis zum Auflösungs-Filter und zum speicherschonenden Umgang mit iCloud-Fotos in Kapitel 13.
+- **Aufgeräumte Bereichs-Navigation oben:** Jeder Bereich (**Dateien**, **Fotos**, **Projekte**, **Steuer**, **Sicherung**, **Speicherplatz**, **Verlauf**) steht jetzt sauber für sich — das Umschalten erfolgt jederzeit über die feste Leiste ganz oben. Die Quellordner-Auswahl erscheint nur noch im Bereich **Dateien**, sodass du z. B. bei den **Fotos** sofort den gesamten Platz für deine Bilder hast.
+- **Direkt als Favorit markieren & entfernen:** Jede Bildkarte hat jetzt oben rechts ein eigenes Herz (`🤍` / `❤️`) zum direkten Umschalten, zusätzlich gibt es einen Favoriten-Knopf in der Großvorschau und eine intelligente Umschaltung in der Aktionsleiste.
+- **Optimiert für iPhone & iPad:** Kompakterer Header, wischbare Bereichs-Leiste, passende 2-Spalten-Filter im iPad-Hochformat, dauerhaft erreichbare Vorschau-Lupe auf Touch-Geräten und sauber klebende Aktionsleisten.
 
 Installation: DMG öffnen, App in „Programme“ ziehen (bei Nachfrage „Ersetzen“). Einstellungen, Verlauf und Zugangscode bleiben erhalten.

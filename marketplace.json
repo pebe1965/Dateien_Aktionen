@@ -33,7 +33,7 @@
     },
     {
       "module": "Sicher & erklärt",
-      "description": "Die Werkzeugübersicht erklärt jeden Bereich direkt bei der Auswahl. Verschobene Dateien lassen sich über den Verlauf zurückholen, solange sie noch im Papierkorb liegen. Das Handbuch führt Schritt für Schritt durch die Bedienung."
+      "description": "Die Bereichs-Leiste oben schaltet direkt zwischen Dateien, Fotos, Projekten, Steuer, Sicherung und Speicherplatz um. Verschobene Dateien lassen sich über den Verlauf zurückholen. Das Handbuch erklärt jeden Schritt."
     }
   ],
   "requirements": [

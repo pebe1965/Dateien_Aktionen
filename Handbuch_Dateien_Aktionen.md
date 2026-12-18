@@ -71,7 +71,9 @@ Der Mac schützt Ordner wie „Dokumente“, „Schreibtisch“ und „Downloads
 
 ## 3. Die Oberfläche
 
-Oben steht immer die **Ordnerauswahl** mit den beiden Knöpfen „1. Katalogisieren“ und „2. KI-Vorschau“. Darunter findest du die Werkzeugübersicht mit den Gruppen **Dateien ordnen**, **Verwalten & sichern** und **Verlauf & Hilfe**. Jede Schaltfläche erklärt kurz ihre Aufgabe. Ein Klick öffnet den Bereich unter der Übersicht. Der farbige Rahmen zeigt deine aktuelle Auswahl. In schmalen Fenstern stehen die Gruppen untereinander.
+Ganz oben in der Kopfzeile schaltest du jederzeit direkt zwischen den einzelnen Bereichen um: **Dateien**, **Fotos**, **Projekte**, **Steuer**, **Sicherung**, **Speicherplatz** und **Verlauf** (sowie **Handbuch** und **Einstellungen** oben rechts). Jeder Bereich steht sauber für sich und zeigt nur die zu ihm gehörenden Werkzeuge.
+
+Nur im Bereich **Dateien** erscheinen oben die **Ordnerauswahl** mit den beiden Knöpfen „1. Katalogisieren“ und „2. KI-Vorschau“ sowie die vier Unterreiter **Dateikatalog**, **Duplikate-Manager**, **KI-Umbenennung & Vorschau** und **Autopilot / Wächter**.
 
 | Reiter | Inhalt |
 | --- | --- |
