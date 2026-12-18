@@ -671,7 +671,7 @@ Alle Filter lassen sich frei kombinieren:
 - **Schnellfilter-Karten:** Ein Klick zeigt sofort alle **Screenshots**, **Videos** (größte zuerst), **Ohne Album** (noch unsortierte Medien), **Favoriten** oder **Speicherfresser** über 20 MB.
 - **Zeitraum:** Wähle ein Start- und Enddatum (**Von – Bis**), filtere nach **Älter als** (z. B. 30 Tage oder 1 Jahr) oder zeige gezielt Medien **Ohne Aufnahmedatum**.
 - **Ort und Umkreis:** Gib einen Ortsnamen (z. B. eine Stadt, Region oder Insel) ein, wähle den Umkreis in Kilometern und klicke auf **Suchen**. Darunter erscheinen klickbare Schaltflächen für deine häufigsten Aufnahmeorte. Über **GPS-Status** findest du auch Fotos ohne Ortsangabe.
-- **Album und Sortierung:** Filtere nach einem bestimmten Album oder nach **In keinem Album (unsortiert)**. Sortiere nach Datum oder nach Dateigröße (**Größte zuerst** zeigt sofort die größten Speicherfresser).
+- **Album, Größe und Sortierung:** Filtere nach einem bestimmten Album oder nach **In keinem Album (unsortiert)**. Über **Größe MB (≥ / ≤)** findest du sowohl große Speicherfresser als auch sehr kleine Dateien (z. B. `0,5` bei **≤ Max** für stark komprimierte Bilder geringer Qualität). Sortiere nach Datum oder nach Dateigröße.
 
 ### Fotos auf ein externes Laufwerk oder in einen Ordner kopieren
 

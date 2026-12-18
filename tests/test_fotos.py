@@ -147,6 +147,11 @@ class TestFotosBackend(unittest.TestCase):
         self.assertEqual(res["gesamt"], 1)
         self.assertEqual(res["items"][0]["id"], "vid-1")
 
+        # Kleiner gleich 1 MB (z. B. kleine / stark komprimierte Bilder)
+        res_klein = fotos.abfrage({"max_mb": 1.0, "sort": "groesse_asc"})
+        self.assertEqual(res_klein["gesamt"], 2)
+        self.assertEqual([i["id"] for i in res_klein["items"]], ["img-nodate", "scr-1"])
+
     def test_export_plan_strukturen(self):
         ziel = Path(_TMP_DIR.name) / "export_test"
         plan_jm = fotos.baue_export_plan(
