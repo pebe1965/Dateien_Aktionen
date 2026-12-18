@@ -1,386 +1,380 @@
 # Handbuch Dateien_Aktionen
 
-Dateien_Aktionen ist ein Programm für den Mac, das Ordner aufräumt: Es liest Dateien ein, erkennt ihren Inhalt, schlägt sinnvolle Namen und Ordner vor, findet doppelte Dateien, hält ein festes Ordnungssystem ein und sichert deine Daten. Vor jeder Änderung siehst du eine Vorschau, und fast alles lässt sich rückgängig machen.
+Willkommen bei Dateien_Aktionen. Dieses Programm hilft dir dabei, auf deinem Mac dauerhaft Ordnung in deinen Dateien und in deiner Apple Fotos-Mediathek zu halten – ohne dass du Informatik-Kenntnisse brauchst. Es erkennt den Inhalt von Dokumenten und Bildern, schlägt verständliche Namen und passende Ordner vor, findet doppelte Dateien und Fotos, räumt Speicherplatz auf und sichert wichtige Ordner.
 
-Dieses Handbuch erklärt jede Funktion Schritt für Schritt. Über das Suchfeld oben findest du Abschnitte nach Stichwort.
+Dieses Handbuch begleitet dich wie ein persönlicher Assistent: Zu jeder Funktion findest du zuerst eine kurze Erklärung, wozu sie gut ist, danach eine klare Schritt-für-Schritt-Anleitung und konkrete Beispiele aus dem Alltag. Über das Suchfeld oben findest du jederzeit ein bestimmtes Stichwort.
 
 ## 1. Überblick
 
-### Was das Programm kann
+### Was willst du heute erledigen?
 
-| Bereich | Wozu |
-| --- | --- |
-| Dateikatalog | Verschafft dir den Überblick über einen Ordner: was liegt darin, wie viel, wie alt |
-| Duplikate-Manager | Findet doppelte Dateien und optisch ähnliche Fotos |
-| KI-Umbenennung & Vorschau | Liest Dokumente und Bilder, schlägt Namen und Zielordner vor |
-| Ordnungssystem | Vier feste Bereiche: Eingang, Projekte, Ablage, Archiv |
-| Projekte | Laufende Vorhaben mit oder ohne Termin |
-| Steuer | Alle steuerrelevanten Belege eines Jahres auf einen Blick |
-| Autopilot | Sortiert neue Dateien automatisch im Hintergrund |
-| Sicherung | Sichert Ordner auf Festplatte, NAS oder in die Cloud |
-| Protokoll & Rückgängig | Nimmt frühere Aktionen zurück |
+Wenn du das Programm zum ersten Mal öffnest, musst du nicht alles auf einmal nutzen. Suche dir einfach in der Tabelle aus, was du gerade vorhast:
 
-### Die drei Grundsätze
+| Deine Aufgabe | Bereich oben in der Leiste | Kapitel |
+| --- | --- | --- |
+| Einen vollen Ordner (z. B. Downloads) sichten und aufräumen | **Dateien** | Kapitel 4 bis 6 |
+| Doppelte Dateien oder ähnliche Fotos in einem Ordner finden | **Dateien** -> **Duplikate-Manager** | Kapitel 5 |
+| Ein dauerhaftes Ordnungssystem für alle Dokumente anlegen | **Einstellungen** -> **Ordnungssystem** | Kapitel 7 |
+| Laufende Vorhaben (z. B. Umzug, Urlaub, Renovierung) bündeln | **Projekte** | Kapitel 8 |
+| Alle Belege für die Steuererklärung eines Jahres einsammeln | **Steuer** | Kapitel 9 |
+| Neue Downloads automatisch im Hintergrund sortieren lassen | **Dateien** -> **Autopilot / Wächter** | Kapitel 10 |
+| Wichtige Ordner auf Festplatte, NAS oder in die Cloud sichern | **Sicherung** | Kapitel 11 |
+| Herausfinden, was den Speicherplatz auf dem Mac belegt | **Speicherplatz** | Kapitel 12 |
+| Apple Fotos / iCloud-Fotos nach Ort, Zeit, Größe oder Duplikaten aufräumen | **Fotos** | Kapitel 13 |
+| Eine frühere Umbenennung oder Verschiebung rückgängig machen | **Verlauf** | Kapitel 14 |
 
-1. **Erst Vorschau, dann Änderung.** Das Programm benennt nichts um und verschiebt nichts, bevor du es gesehen und bestätigt hast. Ausnahme ist der Autopilot, den du bewusst einschaltest.
-2. **Rückgängig.** Jede Umbenennung und Verschiebung wird protokolliert und lässt sich mit einem Klick zurücknehmen.
-3. **Gelöscht wird nur in den Papierkorb.** Was du im Programm löschst, liegt danach im Papierkorb des Mac und lässt sich dort zurückholen.
+### Kann ich dabei etwas kaputtmachen? Die drei Sicherheitsnetze
+
+Viele Nutzer zögern beim ersten Mal, weil sie Angst haben, wichtige Dateien oder Fotos zu verlieren. Dateien_Aktionen ist bewusst so gebaut, dass du jederzeit die Kontrolle behältst:
+
+1. **Erst Vorschau, dann Änderung.** Das Programm benennt nichts um und verschiebt nichts, bevor du die Liste geprüft und ausdrücklich bestätigt hast. Einzige Ausnahme ist der Autopilot, den du erst dann einschaltest, wenn du den Vorschlägen vertraust.
+2. **Fast alles lässt sich rückgängig machen.** Jede Umbenennung, Verschiebung und Kopie wird im Bereich **Verlauf** protokolliert. Gefällt dir das Ergebnis nicht, holt ein Klick auf **Rückgängig machen** alles an den alten Platz zurück.
+3. **Nichts verschwindet sofort endgültig.** Gelöschte Dateien landen im Papierkorb des Mac; gelöschte Fotos aus Apple Fotos wandern in **Zuletzt gelöscht** (dort bleiben sie 30 Tage wiederherstellbar). Vorhandene Dateien werden niemals heimlich überschrieben.
 
 ## 2. Erste Schritte
 
-### Installieren
+### Installieren und starten
 
-1. Die Datei `Dateien_Aktionen.dmg` öffnen.
-2. Das Programmsymbol in den Ordner „Programme“ ziehen. Bei einer Nachfrage „Ersetzen“ wählen.
-3. Das Programm aus „Programme“ starten. Beim ersten Start fragt der Mac eventuell nach, ob du das Programm öffnen willst.
+1. Öffne die heruntergeladene Datei `Dateien_Aktionen.dmg` per Doppelklick.
+2. Ziehe das Symbol von Dateien_Aktionen auf den Ordner **Programme**. Falls dort schon eine ältere Fassung liegt, wähle **Ersetzen**.
+3. Öffne den Ordner **Programme** und starte Dateien_Aktionen per Doppelklick. Beim allerersten Start fragt der Mac eventuell zur Sicherheit, ob du das Programm öffnen möchtest – bestätige mit **Öffnen**.
 
-Updates installierst du meist direkt im Programm (siehe Kapitel 16). Mit der DMG-Datei gehst du genauso vor wie beim ersten Installieren. In beiden Fällen bleiben Einstellungen, Verlauf, Zugangscode und Sicherungsaufträge erhalten.
+> Hinweis: Deine Einstellungen, dein Zugangscode, der Verlauf und deine Sicherungsaufträge liegen getrennt vom Programm in deinem Benutzerordner. Bei einem Update geht davon nichts verloren.
 
-> Voraussetzung: Mac mit macOS 12 oder neuer und installiertes Python 3. Fehlt Python 3, meldet das Programm das beim Start.
+> Voraussetzung: Ein Mac mit macOS 12 oder neuer und installiertes Python 3. Fehlt Python 3, weist dich das Programm beim Start direkt darauf hin.
 
-### KI einrichten
+### KI einrichten (damit das Programm Inhalte versteht)
 
-Die Erkennung von Inhalten läuft über eine KI. Empfohlen ist der Weg über dein NotionaryAtlas-Konto:
+Damit Dateien_Aktionen Rechnungen, Briefe und Fotos selbstständig lesen und sinnvolle Namen vorschlagen kann, nutzt es eine künstliche Intelligenz (KI). Am einfachsten und sichersten läuft das über dein NotionaryAtlas-Konto:
 
-1. Im Marketplace von NotionaryAtlas bei „Dateien_Aktionen“ einen **Zugangscode** erstellen. Er beginnt mit `na_`.
-2. Im Programm oben rechts auf „Einstellungen“ klicken.
-3. Bei „KI-Provider“ den Eintrag „KI über NotionaryAtlas“ wählen.
-4. Den Zugangscode in das Feld „NotionaryAtlas-Zugangscode“ einfügen.
-5. „Verbindung testen“ klicken. Erscheint eine grüne Meldung, steht die Verbindung. Der Test kostet keine Credits.
-6. „Einstellungen speichern“ klicken.
+1. Öffne im Browser den Marketplace von NotionaryAtlas bei **Dateien_Aktionen** und erstelle dort einen persönlichen **Zugangscode**. Er beginnt immer mit `na_`.
+2. Klicke in Dateien_Aktionen ganz oben rechts auf **Einstellungen**.
+3. Wähle bei **KI-Provider** den Eintrag **KI über NotionaryAtlas**.
+4. Kopiere deinen Zugangscode in das Feld **NotionaryAtlas-Zugangscode**.
+5. Klicke auf **Verbindung testen**. Erscheint eine grüne Bestätigung, ist alles bereit. Dieser Test ist kostenlos und verbraucht keine Credits.
+6. Klicke unten auf **Einstellungen speichern**.
 
-Oben rechts zeigt ein Feld den Zustand der KI. Steht dort „Zugangscode fehlt“, führt ein Klick darauf in die Einstellungen.
+> Tipp: Oben rechts in der Kopfzeile siehst du jederzeit den aktuellen Zustand der KI. Steht dort ein Hinweis wie „Zugangscode fehlt“, klicke einfach direkt darauf – du landest sofort an der richtigen Stelle in den Einstellungen.
 
-Andere Möglichkeiten erklärt Kapitel 14.
+Wenn du stattdessen einen eigenen Google-Schlüssel, eine lokale KI auf deinem Mac oder die einfache Erkennung ohne KI nutzen möchtest, findest du alle Details dazu in Kapitel 15.
 
-### Der erste Durchlauf
+### Dein erster Probelauf (in 5 Minuten sicher ausprobieren)
 
-1. Oben bei „Quellordner“ auf „Durchsuchen...“ klicken und einen Ordner wählen, zum Beispiel „Downloads“.
-2. „1. Katalogisieren“ klicken. Das Programm liest alle Dateien ein. Es verändert dabei nichts.
-3. Den Reiter „Dateikatalog“ ansehen: Welche Dateitypen liegen im Ordner?
-4. „2. KI-Vorschau“ klicken. Die KI liest die Dateien und schlägt Namen und Ordner vor. Auch das verändert noch nichts.
-5. Im Reiter „KI-Umbenennung & Vorschau“ die Vorschläge prüfen, bei Bedarf ändern, einzelne Zeilen abwählen.
-6. „Jetzt anwenden“ klicken. Erst jetzt wird umbenannt und verschoben.
-7. Gefällt dir das Ergebnis nicht: Reiter „Protokoll & Rückgängig“, dort „Rückgängig machen“.
+Du brauchst zum Kennenlernen keinen riesigen Ordner. Probier das Programm am besten zuerst an einem kleinen Ordner oder an drei bis fünf Dateien aus:
 
-> Tipp: Beginne mit einem kleinen Ordner oder wähle im Katalog nur wenige Dateien aus. So lernst du die Vorschläge kennen, bevor du große Ordner bearbeitest.
+1. Klicke oben links in der Leiste auf **Dateien**.
+2. Klicke bei **Quellordner zum Scannen & Organisieren** auf **Durchsuchen...** und wähle zum Beispiel deinen Ordner **Downloads**.
+3. Klicke rechts auf **1. Katalogisieren**. Das Programm liest nun alle Dateien ein und zeigt sie dir in einer Übersicht. Dabei wird noch nichts verändert.
+4. Hake im **Dateikatalog** zum Ausprobieren einfach drei PDF-Dateien an (zum Beispiel eine Rechnung, einen Kontoauszug und eine Bestellbestätigung).
+5. Klicke auf **KI-Vorschau für Auswahl** (oder für den ganzen Ordner oben auf **2. KI-Vorschau**). Das Programm liest den Text und schlägt neue, saubere Namen und Zielordner vor. Auch jetzt ist noch nichts auf der Festplatte passiert.
+6. Prüfe im Unterreiter **KI-Umbenennung & Vorschau** jede Zeile. Du kannst jeden vorgeschlagenen Namen oder Ordner einfach anklicken und nach deinem Geschmack anpassen oder den Haken links herausnehmen.
+7. Klicke auf **Jetzt anwenden** und bestätige. Erst jetzt werden die angehakten Dateien umbenannt und verschoben.
+8. Möchtest du testen, wie das Zurücknehmen funktioniert: Klicke oben auf **Verlauf** und dort beim obersten Eintrag auf **Rückgängig machen**. Deine drei Dateien liegen sofort wieder genau so da wie vorher.
 
-### Zugriff auf Ordner erlauben
+> Beispiel: Aus `Scan_20260314_001.pdf` im Ordner Downloads wird nach deiner Bestätigung `2026-03-14_Stadtwerke_Stromrechnung.pdf` im Ordner `03 Ablage/Wohnen`.
 
-Der Mac schützt Ordner wie „Dokumente“, „Schreibtisch“ und „Downloads“. Beim ersten Zugriff fragt er, ob das Programm darauf zugreifen darf. Meldet das Programm „Zugriff verweigert“, erlaubst du den Zugriff in den Systemeinstellungen unter „Datenschutz & Sicherheit“ → „Dateien und Ordner“.
+### Warum der Mac nach Zugriffsrechten fragt
+
+macOS schützt deine persönlichen Bereiche (wie **Downloads**, **Dokumente**, **Schreibtisch** oder deine **Apple Fotos-Mediathek**). Deshalb erscheint beim ersten Zugriff ein kleines Systemfenster mit der Frage, ob Dateien_Aktionen darauf zugreifen darf. Bestätige diese Meldung mit **Erlauben**.
+
+Hast du aus Versehen auf **Nicht erlauben** geklickt, kannst du die Entscheidung jederzeit ändern: Öffne auf dem Mac **Systemeinstellungen -> Datenschutz & Sicherheit** und setze bei **Dateien und Ordner** (bzw. bei **Fotos**) den Schalter für Dateien_Aktionen auf aktiv.
 
 ## 3. Die Oberfläche
 
-Ganz oben in der Kopfzeile schaltest du jederzeit direkt zwischen den einzelnen Bereichen um: **Dateien**, **Fotos**, **Projekte**, **Steuer**, **Sicherung**, **Speicherplatz** und **Verlauf** (sowie **Handbuch** und **Einstellungen** oben rechts). Jeder Bereich steht sauber für sich und zeigt nur die zu ihm gehörenden Werkzeuge.
+Die Oberfläche ist bewusst klar nach Aufgaben getrennt. Ganz oben in der Kopfzeile findest du die **Bereichs-Leiste**, über die du jederzeit mit einem Klick zwischen den einzelnen Bereichen wechselst:
 
-Nur im Bereich **Dateien** erscheinen oben die **Ordnerauswahl** mit den beiden Knöpfen „1. Katalogisieren“ und „2. KI-Vorschau“ sowie die vier Unterreiter **Dateikatalog**, **Duplikate-Manager**, **KI-Umbenennung & Vorschau** und **Autopilot / Wächter**.
-
-| Reiter | Inhalt |
+| Bereich oben | Wofür du ihn nutzt |
 | --- | --- |
-| Dateikatalog | Liste aller eingelesenen Dateien mit Filtern |
-| Duplikate-Manager | Doppelte Dateien und ähnliche Fotos |
-| KI-Umbenennung & Vorschau | Namens- und Ordnervorschläge vor dem Anwenden |
-| Autopilot / Wächter | Automatisches Sortieren im Hintergrund |
-| Projekte | Laufende Vorhaben |
-| Steuer | Belege mit Steuer-Tag |
-| Sicherung | Sicherungsaufträge und Wiederherstellen |
-| Speicherplatz | Systemfestplatte durchsuchen, große Dateien nach Art und Programme finden und Zwischenspeicher prüfen |
-| Fotos (Mediathek) | Apple Fotos-Mediathek nach Zeitraum, Ort, Art, Album und Größe filtern, Alben anlegen, sicher löschen und auf externe Laufwerke kopieren |
-| Handbuch | Dieses Handbuch |
-| Protokoll & Rückgängig | Frühere Aktionen zurücknehmen |
-| Einstellungen | KI, Ordnungssystem, Namensstil, Updates |
+| **Dateien** | Ordner einlesen, doppelte Dateien finden, per KI umbenennen und automatisch sortieren |
+| **Fotos** | Deine Apple Fotos-Mediathek (iCloud-Fotos) filtern, nach Orten suchen, Duplikate finden, Alben anlegen, löschen und auf Festplatte kopieren |
+| **Projekte** | Laufende Vorhaben (z. B. Umzug, Urlaub, Renovierung) anlegen und nach Abschluss archivieren |
+| **Steuer** | Alle steuerlich markierten Belege eines Jahres gesammelt anzeigen und kopieren |
+| **Sicherung** | Sicherheitskopien deiner Ordner auf externe Festplatte, NAS oder Nextcloud erstellen |
+| **Speicherplatz** | Große Dateien, alte Installationsdateien, Zwischenspeicher und Programme auf dem Mac aufräumen |
+| **Verlauf** | Frühere Umbenennungen und Verschiebungen ansehen und bei Bedarf rückgängig machen |
+| **Handbuch** | Dieses Handbuch (oben rechts in der Kopfzeile) |
+| **Einstellungen** | KI-Zugang, Ordnungssystem, Namensstil und Updates (oben rechts in der Kopfzeile) |
 
-### Die Ordnerauswahl
+Jeder Bereich zeigt dir ausschließlich die Werkzeuge, die dort wirklich dazugehören. Wenn du zum Beispiel auf **Fotos** oder **Sicherung** klickst, verschwindet die Ordnerauswahl der Dateien automatisch, damit du den vollen Platz auf dem Bildschirm hast.
 
-- **Quellordner:** Der Ordner, den du einlesen oder sortieren willst. Du kannst den Pfad auch eintippen.
-- **Durchsuchen...:** Öffnet den Auswahldialog des Mac.
-- **Eingang:** Erscheint, sobald das Ordnungssystem eingerichtet ist. Setzt „01 Eingang“ als Quellordner. Die Zahl zeigt, wie viele Dateien dort warten.
-- **Ohne Unterordner:** Liest nur die Dateien direkt im Ordner, nicht in Unterordnern. Sinnvoll für „Downloads“ und „Schreibtisch“, wenn dort schon sortierte Unterordner liegen. Liegen alle Dateien bereits in Unterordnern, findet das Programm mit diesem Haken nichts und weist darauf hin.
+### Die Ordnerauswahl (nur im Bereich „Dateien“)
+
+- **Quellordner:** Der Ordner, den du aufräumen möchtest. Über **Durchsuchen...** wählst du ihn bequem per Fenster aus.
+- **Eingang:** Dieser Knopf erscheint automatisch, sobald du das Ordnungssystem eingerichtet hast (Kapitel 7). Ein Klick trägt sofort deinen Ordner `01 Eingang` ein. Die kleine Zahl zeigt dir, wie viele neue Dateien dort auf dich warten.
+- **Ohne Unterordner:** Ist dieser Haken gesetzt, liest das Programm nur die Dateien auf der obersten Ebene des Ordners ein und lässt bereits sortierte Unterordner in Ruhe.
+- **1. Katalogisieren:** Liest den Ordner ein, ohne etwas zu ändern.
+- **2. KI-Vorschau:** Analysiert den Ordner mit der KI und erstellt Vorschläge, ohne etwas zu ändern.
+
+> Beispiel für „Ohne Unterordner“: In deinem Ordner **Downloads** liegen 15 lose PDF-Dateien und zusätzlich drei fertige Unterordner aus dem letzten Jahr. Mit dem Haken **Ohne Unterordner** kümmert sich das Programm nur um die 15 losen Dateien und fasst deine drei fertigen Unterordner nicht an.
 
 ## 4. Ordner katalogisieren
 
-Katalogisieren heißt: Das Programm liest einen Ordner ein und zeigt, was darin liegt. Dateien werden dabei nicht verändert.
+Bevor du aufräumst, verschaffst du dir einen Überblick. Genau dafür ist **1. Katalogisieren** da: Es durchsucht deinen gewählten Ordner, zählt alle Dateien, erkennt Dateitypen und liest auf Wunsch schon den Text aus Dokumenten – ohne eine einzige Datei zu verändern.
 
-### So gehst du vor
+### Schritt für Schritt
 
-1. Quellordner wählen.
-2. „1. Katalogisieren“ klicken.
-3. Im Reiter „Dateikatalog“ erscheinen die Dateitypen-Übersicht und die Dateiliste.
+1. Wähle im Bereich **Dateien** deinen Quellordner aus (z. B. **Downloads** oder **Schreibtisch**).
+2. Klicke auf **1. Katalogisieren**.
+3. Im Unterreiter **Dateikatalog** siehst du oben die Kennzahlen (Gesamtzahl, Gesamtgröße, gefundene Duplikate) und darunter die Kacheln der Dateitypen.
 
-### Die Kategorien
+### Die Dateitypen-Übersicht
 
-| Kategorie | Beispiele |
+| Kategorie | Typische Dateien |
 | --- | --- |
 | DOKUMENTE | PDF, Word, Excel, Pages, Numbers, Textdateien |
-| BILDER | JPG, PNG, HEIC, RAW-Formate |
+| BILDER | JPG, PNG, HEIC, RAW-Fotos |
 | VIDEOS | MP4, MOV |
 | AUDIO | MP3, M4A, WAV |
 | ARCHIVE | ZIP, DMG |
 | CODE_DATEN | Programmcode, JSON, HTML |
-| PROGRAMME | Programme (`.app`) und Pakete wie die Fotos-Mediathek oder Logic-Projekte |
+| PROGRAMME | Programme (`.app`) und Pakete wie die Fotos-Mediathek |
 
-Ein Klick auf eine Kategorie in der Übersicht filtert die Liste darunter.
+Ein Klick auf eine Kachel (z. B. **DOKUMENTE**) filtert die Dateiliste darunter sofort auf genau diese Art.
 
-### Die Dateiliste
+### Dateien filtern, ansehen und gezielt bearbeiten
 
-- **Filtern:** nach Kategorie und nach Dateityp.
-- **Sortieren:** nach Name, Größe, Datum oder Dateityp.
-- **Seitengröße:** 50, 100 oder 250 Dateien pro Seite.
-- **Ansehen:** Ein Klick auf eine Datei öffnet die Vorschau. Dort siehst du auch den erkannten Text, also das, was die Texterkennung gelesen hat.
+- **Suchen & Filtern:** Tippe ein Wort ins Suchfeld (z. B. `Rechnung`) oder filtere nach Dateiendung (z. B. nur `.pdf`).
+- **Sortieren:** Klicke auf die Sortierung, um die größten oder ältesten Dateien nach oben zu holen.
+- **Vorschau öffnen:** Ein Klick auf eine Zeile zeigt dir eine Vorschau der Datei – bei PDFs und Scans sogar den Text, den die Texterkennung gelesen hat.
+- **Nur bestimmte Dateien auswählen:** Setze links die Haken bei einzelnen Dateien. Oben über der Tabelle erscheint sofort eine Aktionsleiste mit diesen Möglichkeiten:
+  - **KI-Vorschau für Auswahl:** Schickt nur deine angehakten Dateien an die KI. Das geht viel schneller und spart Credits.
+  - **KI-Präfix:** Stellt allen neuen Namen ein eigenes Kürzel voran, z. B. `2026_` oder `Projekt_`.
+  - **In Ordner verschieben / kopieren...:** Verschiebt oder kopiert deine Auswahl direkt in einen beliebigen Ordner (auf Wunsch in einen neu angelegten Unterordner).
+  - **Löschen:** Legt die markierten Dateien sicher in den Papierkorb des Mac.
 
-### Mit ausgewählten Dateien arbeiten
-
-Hake Dateien an. Über der Liste erscheint eine Leiste mit diesen Möglichkeiten:
-
-- **KI-Vorschau für Auswahl:** Lässt nur die angehakten Dateien von der KI analysieren. Das spart Zeit und Credits.
-- **KI-Präfix:** Ein Kürzel, das den neuen Namen vorangestellt wird, zum Beispiel `01_`.
-- **In Ordner verschieben / kopieren...:** Verschiebt oder kopiert die Auswahl in einen Ordner deiner Wahl, auf Wunsch in einen neuen Unterordner.
-- **Löschen:** Legt die Auswahl in den Papierkorb.
+> Beispiel: In deinem Ordner liegen 200 Dateien, aber du willst heute nur die 8 PDF-Rechnungen sortieren. Klicke auf die Kachel **DOKUMENTE**, wähle bei der Dateiendung `.pdf`, hake die 8 Rechnungen an und klicke auf **KI-Vorschau für Auswahl**.
 
 ### Programme und Pakete
 
-Programme (`.app`), die Fotos-Mediathek, Logic-Projekte und ähnliche Pakete erscheinen im Finder als eine Datei, sind technisch aber Ordner. Dateien_Aktionen behandelt sie wie der Finder als **einen Eintrag** in der Kategorie PROGRAMME, mit ihrer Gesamtgröße.
-
-- Du kannst sie auswählen, in einen Ordner verschieben oder kopieren und in den Papierkorb legen.
-- Hineingeschaut wird nicht: Ihr Inhalt wird nie gelesen, zerlegt oder umbenannt.
-- Die KI-Vorschau und der Autopilot lassen sie aus. Beim Duplikat-Vergleich zählen sie nicht mit.
+Programme (`.app`) oder Spezial-Pakete wie die Apple Fotos-Mediathek sind technisch gesehen Ordner, erscheinen auf dem Mac aber wie eine einzelne Datei. Dateien_Aktionen behandelt sie genau wie der Finder als **einen Eintrag** unter **PROGRAMME**. Sie werden nie zerlegt, nie umbenannt und von KI-Vorschau, Autopilot und Duplikat-Suche bewusst ausgelassen.
 
 ## 5. Duplikate und ähnliche Fotos
 
-### Exakte Duplikate
+Gerade in Ordnern wie **Downloads** oder alten Backup-Ordnern liegen Dateien oft doppelt oder dreifach (`Rechnung.pdf`, `Rechnung (1).pdf`, `Kopie von Rechnung.pdf`). Der **Duplikate-Manager** findet sie zuverlässig, auch wenn sie völlig unterschiedlich heißen.
 
-Nach dem Katalogisieren zeigt der Reiter „Duplikate-Manager“ Gruppen von Dateien mit **identischem Inhalt**. Verglichen wird der Inhalt, nicht der Name: Zwei Dateien mit verschiedenen Namen, aber gleichem Inhalt gelten als Duplikat.
+### Exakte Duplikate sicher aufräumen
 
-1. Ordner katalogisieren.
-2. Reiter „Duplikate-Manager“ öffnen.
-3. Bei „Auswahl“ wählen, was angehakt werden soll: „Älteste behalten“ oder „Neueste behalten“. Angehakt werden jeweils die übrigen Kopien.
-4. Die Auswahl prüfen und bei Bedarf einzelne Haken ändern.
-5. „Ausgewählte Duplikate in den Papierkorb“ klicken.
+Das Programm vergleicht den echten Dateiinhalt über eine Prüfsumme, nicht den Dateinamen. Zwei Dateien mit unterschiedlichem Namen, aber identischem Inhalt landen zusammen in einer Gruppe.
 
-Die Dateien liegen danach im Papierkorb des Mac. Erst wenn du ihn leerst, sind sie endgültig weg.
+1. Katalogisiere den gewünschten Ordner über **1. Katalogisieren**.
+2. Klicke im Bereich **Dateien** auf den Unterreiter **Duplikate-Manager**.
+3. Entscheide oben bei der Schnellauswahl, welche Datei je Gruppe bleiben soll:
+   - **Älteste behalten:** Behält das ursprüngliche Original und hakt alle neueren Kopien zum Löschen an.
+   - **Neueste behalten:** Behält die zuletzt geänderte Kopie und hakt ältere Fassungen an.
+4. Prüfe kurz die gesetzten Haken. Du kannst jede Datei einzeln ab- oder anhaken.
+5. Klicke auf **Ausgewählte Duplikate in den Papierkorb**.
 
-### Optisch ähnliche Fotos
+> Hinweis: Alle entfernten Duplikate liegen danach im Papierkorb des Mac. Erst wenn du den Papierkorb leerst, sind sie endgültig weg.
 
-Darunter erscheinen Gruppen von Fotos, die sich stark ähneln: Serienbilder, leicht veränderte oder verkleinerte Kopien. Hier ist **nichts vorab angehakt**, denn ähnlich heißt nicht gleich. Du entscheidest selbst, welches Bild bleibt.
+### Optisch ähnliche Fotos in einem Ordner
+
+Unter den exakten Duplikaten erscheinen Gruppen von Fotos, die sich optisch stark ähneln (zum Beispiel fünf fast gleiche Aufnahmen einer Serienaufnahme oder ein Foto einmal groß und einmal verkleinert). Hier ist bewusst **nichts vorab angehakt**, weil „ähnlich“ nicht „identisch“ bedeutet – du entscheidest selbst mit einem Blick auf die Vorschaubilder, welche Aufnahme bleiben soll.
+
+> Tipp: Möchtest du statt eines einzelnen Ordners deine gesamte **Apple Fotos-Mediathek (iCloud-Fotos)** nach doppelten Fotos durchsuchen, nutze dafür den eigenen Bereich **Fotos** -> **Duplikate finden** (siehe Kapitel 13).
 
 ## 6. KI-Vorschau und Umbenennen
 
-### Was bei der Analyse passiert
+Die KI-Vorschau nimmt dir die lästigste Arbeit ab: Dateien öffnen, lesen, ein Datum suchen, einen sinnvollen Namen tippen und den passenden Ordner finden.
 
-1. **Text lesen.** Aus PDFs, Office- und Textdateien wird der Text gelesen. Bei Scans und Fotos liest Apples Texterkennung den Text direkt auf dem Mac, bei PDFs höchstens die ersten fünf Seiten.
-2. **Angaben sammeln.** Bei Fotos, Videos und Audio kommen Aufnahmedatum, Ort, Kamera und Dauer hinzu.
-3. **KI befragen.** Der Anfang des Textes und bei Bildern eine verkleinerte Ansicht gehen an die KI. Sie bestimmt Datum, Absender, Art, Thema, einen Namen und einen Ordner.
-4. **Vorschau zeigen.** Die Vorschläge erscheinen in einer Tabelle. Verändert ist bis dahin nichts.
+### Was im Hintergrund passiert
 
-Ist die KI nicht erreichbar, springt eine einfachere Erkennung nach festen Regeln ein. Die Zeile ist dann entsprechend gekennzeichnet.
+1. **Text auslesen:** Bei PDFs, Word- und Textdateien liest das Programm den Text aus. Bei gescannten Briefen oder abfotografierten Kassenzetteln liest Apples eingebaute Texterkennung (OCR) den Text direkt auf deinem Mac (bei langen PDFs die ersten fünf Seiten).
+2. **Zusatzdaten sammeln:** Bei Fotos, Videos und Audiodateien fließen Aufnahmedatum, Aufnahmeort, Kamera und Dauer mit ein.
+3. **Vorschlag erstellen:** Der Textanfang (und bei Bildern eine kleine Vorschau) geht an die KI. Sie erkennt Absender, Thema, Datum, Steuer-Relevanz und schlägt einen klaren Dateinamen samt Zielordner vor.
+4. **Vorschau anzeigen:** Alle Vorschläge landen übersichtlich in einer Tabelle. Bis hierhin ist noch keine einzige Datei verändert worden.
 
-### Die Vorschau-Tabelle
+Falls gerade keine Internetverbindung besteht oder kein KI-Zugang eingerichtet ist, springt automatisch eine einfachere Erkennung nach festen Regeln ein. Du erkennst das an einem entsprechenden Hinweis in der Zeile.
 
-| Spalte | Bedeutung |
+### Die Vorschau-Tabelle verstehen und anpassen
+
+| Spalte | Was du hier siehst und tun kannst |
 | --- | --- |
-| Haken | Nur angehakte Zeilen werden angewendet |
-| Ursprüngliche Datei | Bisheriger Name und Ort |
-| Neuer Name | Vorschlag, frei änderbar |
-| Zielordner | Vorschlag, frei änderbar |
-| KI-Erkennung | Art, Absender, Datum, Zusammenfassung und Kennzeichen |
+| Haken links | Nur angehakte Zeilen werden beim Anwenden ausgeführt |
+| Ursprüngliche Datei | Der bisherige Dateiname und wo die Datei aktuell liegt |
+| Neuer Name | Der Namensvorschlag – klicke einfach hinein, um ihn frei zu ändern |
+| Zielordner | Der vorgeschlagene Ordner – ebenfalls frei änderbar |
+| KI-Erkennung | Kurze Zusammenfassung, erkannte Art, Absender, Datum und Hinweise |
 
-Kennzeichen in der Tabelle:
+Wichtige Kennzeichen in der Tabelle:
 
-- **Neue Kategorie – wird angelegt** (gelb): Im Sortiermodus „Ablage“ passt keine vorhandene Kategorie. Der gezeigte Ordner würde neu entstehen. Trage einen vorhandenen Ordner ein, wenn du das nicht willst.
-- **Projekt – nach „02 Projekte“:** Die Datei gehört zu einem laufenden Projekt und landet dort. Überschreibst du den Ordner, geht sie stattdessen in die Ablage.
-- **Steuer mit Jahr:** Der Beleg ist steuerrelevant und erhält den passenden Finder-Tag.
-- **Cache:** Der Vorschlag stammt aus einer früheren Analyse derselben Datei und kostet keine neue Anfrage.
+- **Neue Kategorie – wird angelegt (gelb):** Im Modus „Ablage“ passt keiner deiner vorhandenen Ordner. Lässt du den Haken stehen, legt das Programm diesen neuen Ordner an. Möchtest du stattdessen einen bestehenden Ordner nutzen, trage ihn einfach im Feld **Zielordner** ein.
+- **Projekt – nach „02 Projekte“:** Die Datei passt zu einem deiner laufenden Projekte und wird dorthin vorgeschlagen.
+- **Steuer mit Jahr:** Die KI hat erkannt, dass der Beleg für deine Steuererklärung relevant sein könnte (z. B. Arztrechnung, Spendenquittung, Handwerkerrechnung), und markiert ihn mit dem passenden Steuer-Tag.
+- **Cache:** Diese Datei wurde schon einmal analysiert. Das Ergebnis kommt aus dem Zwischenspeicher und kostet keine neuen Credits.
 
-### Anwenden
+### Vorschläge anwenden
 
-1. Vorschläge prüfen und anpassen.
-2. Optionen wählen:
-   - **macOS Finder-Tags & Spotlight-Kommentar setzen:** Schreibt Art, Absender, Jahr und gegebenenfalls „Steuer“ mit Jahr als Tags an die Datei und die Zusammenfassung als Kommentar. Eigene Tags bleiben erhalten.
-   - **Kopieren (statt Verschieben):** Lässt die Originale liegen und legt umbenannte Kopien an.
-3. „Jetzt anwenden“ klicken und die Rückfrage bestätigen.
+1. Gehe die Tabelle kurz durch, korrigiere bei Bedarf einzelne Namen oder Ordner und entferne den Haken bei Dateien, die du noch nicht verschieben willst.
+2. Wähle die gewünschten Optionen:
+   - **macOS Finder-Tags & Spotlight-Kommentar setzen:** Hängt Schlagwörter wie Absender, Dokumentart, Jahr und ggf. `Steuer 2026` an die Datei und speichert eine kurze Zusammenfassung im Spotlight-Kommentar. Damit findest du die Datei später auch über die Mac-Suche (Spotlight) sofort wieder.
+   - **Kopieren (statt Verschieben):** Ideal, wenn du erst sicher sein willst – die Originaldateien bleiben unberührt am alten Ort, und im Ziel entstehen die umbenannten Kopien.
+3. Klicke auf **Jetzt anwenden** und bestätige die Rückfrage.
 
-Gibt es am Ziel schon eine Datei mit demselben Namen, hängt das Programm einen Zähler an (`_1`, `_2`). Überschrieben wird nie.
+> Hinweis: Existiert am Ziel schon eine Datei mit exakt demselben Namen, hängt Dateien_Aktionen automatisch `_1`, `_2` usw. an. Bestehende Dateien werden niemals überschrieben.
 
 ### Neu analysieren
 
-„Neu analysieren (Cache ignorieren)“ fragt die KI für alle Dateien erneut. Das ist sinnvoll, wenn du Einstellungen geändert hast oder ein Vorschlag offensichtlich falsch ist. Es kostet erneut Credits.
+Hast du in den Einstellungen den Namensstil geändert oder neue Kategorien angelegt, klicke auf **Neu analysieren (Cache ignorieren)**. Dann fragt das Programm die KI erneut an (das verbraucht wieder Credits).
 
-### Wie die Namen aufgebaut sind
+### Welcher Namensstil passt zu dir?
 
-Das Datum steht immer vorn im Format `JJJJ-MM-TT`. So sortieren sich Dateien von selbst zeitlich. Bei Rechnungen ist es das Rechnungsdatum, bei Fotos das Aufnahmedatum.
+Das Datum steht immer im Format `JJJJ-MM-TT` ganz vorn. Der große Vorteil: Im Finder sortieren sich alle Rechnungen, Briefe und Fotos automatisch perfekt zeitlich – egal ob im Januar oder Dezember.
 
-| Namensstil | Beispiel |
-| --- | --- |
-| Schema | `2026-03-14_Telekom_Rechnung_Mobilfunk.pdf` |
-| Lesbar | `2026-03-14 Telekom Mobilfunk März.pdf` |
+| Namensstil | Beispiel | Wann sinnvoll |
+| --- | --- | --- |
+| **Schema** | `2026-03-14_Telekom_Rechnung_Mobilfunk.pdf` | Klassisch mit Unterstrichen, ohne Umlaute – ideal, wenn Dateien oft weitergegeben oder in andere Systeme hochgeladen werden |
+| **Lesbar** | `2026-03-14 Telekom Mobilfunk März.pdf` | Wie ein normaler Satz mit Leerzeichen und Umlauten – sehr angenehm zu lesen im Finder |
 
-Den Stil wählst du in den Einstellungen. Die Regel dahinter: Benenne so, wie du in ein paar Jahren danach suchen würdest.
+Den Stil wählst du jederzeit unter **Einstellungen**.
 
 ## 7. Das Ordnungssystem
 
-### Die Idee: wie in einer Wohnung
+Viele Menschen scheitern beim Ordnung-Halten nicht an Faulheit, sondern weil sie zu viele komplizierte Ordner haben („Rechnungen 2023“, „Wichtig“, „Steuer“, „Telekom“). Nach einem halben Jahr weiß niemand mehr, wo eine Datei hingehört. Das Ordnungssystem von Dateien_Aktionen löst dieses Problem mit einer einfachen Idee aus dem Alltag.
 
-Ordnung dient zwei Zielen: den Überblick behalten und handlungsfähig bleiben. Das Ordnungssystem kennt vier Bereiche:
+### Die Idee: wie eine aufgeräumte Wohnung
 
-| Ordner | Bild | Wofür |
+Stell dir deine digitalen Dokumente wie eine Wohnung mit genau vier festen Orten vor:
+
+| Ordner | Vergleich aus dem Alltag | Was hineinkommt |
 | --- | --- | --- |
-| `01 Eingang` | Briefkasten | Alles Neue und Unverarbeitete: Downloads, Scans, Anhänge |
-| `02 Projekte` | Schreibtisch | Was gerade läuft oder ansteht |
-| `03 Ablage` | Schränke und Regale | Dauerhafte Themen wie Anschaffungen, Versicherung, Auto |
-| `Archiv` | Keller | Abgeschlossenes, das du aufbewahrst, aber kaum noch brauchst |
+| `01 Eingang` | Dein Briefkasten | Alles Neue, das noch sortiert werden muss: Downloads, Scans, E-Mail-Anhänge |
+| `02 Projekte` | Dein Schreibtisch | Dinge, an denen du gerade aktiv arbeitest (z. B. Umzug, Urlaub, Hauskauf) |
+| `03 Ablage` | Deine Schränke und Ordner | Dauerhafte Themenbereiche wie Finanzen, Versicherung, Wohnen, Auto, Arzt |
+| `Archiv` | Dein Keller | Abgeschlossene Projekte und alte Unterlagen, die du aufbewahren willst, aber kaum noch brauchst |
 
-Der Weg einer Datei: Sie kommt im Eingang an, wird von dort in ein Projekt oder in die Ablage sortiert, und Abgeschlossenes wandert ins Archiv.
+> Beispiel für den Lebensweg einer Datei: Du lädst deine neue Kfz-Versicherungspolice herunter. Sie landet im Briefkasten (`01 Eingang`). Mit einem Klick auf **2. KI-Vorschau** erkennt das Programm den Inhalt und legt sie sauber benannt als `2026-04-02_HUK_Kfz_Versicherung.pdf` in deinen Schrank `03 Ablage/Auto` (oder `03 Ablage/Versicherung`).
 
-### Die Regeln
+### Fünf einfache Regeln, die alles leicht machen
 
-- **Kategorien sind Themen und bleiben stabil.** Zum Beispiel „Versicherung“, nicht „Allianz“.
-- **Keine Jahresordner.** Das Jahr steht im Dateinamen. Jahresordner erzeugen nur zusätzliche Ebenen.
-- **Kein Ordner „Steuer“.** Steuerliches bleibt bei seinem Thema und wird mit einem Tag markiert (Kapitel 9).
-- **Keine überflüssigen Kürzel.** Im Ordner „Anschaffungen“ braucht eine Datei kein „Rechnung“ im Namen.
-- **Datum vorn** im Format `JJJJ-MM-TT`.
+1. **Themen statt Firmennamen:** Ein Ordner heißt `Versicherung` oder `Auto`, nicht `Allianz` oder `VW`. Wechselst du den Anbieter, bleibt deine Ordnung trotzdem gleich.
+2. **Keine Jahresordner:** Das Jahr steht schon am Anfang jedes Dateinamens (`2026-...`). Du musst nie wieder überlegen, ob der Vertrag im Ordner 2024 oder 2026 liegt.
+3. **Kein eigener Ordner „Steuer“:** Eine Arztrechnung gehört in den Ordner `Arzt` – und bekommt zusätzlich das unsichtbare Etikett `Steuer 2026`. So liegt jede Datei nur einmal auf dem Mac und taucht trotzdem im Bereich **Steuer** auf.
+4. **Klare Namen ohne Ballast:** Liegt ein Dokument im Ordner `Anschaffungen`, reicht `2026-05-10 Waschmaschine Bosch.pdf`.
+5. **Datum immer vorn:** Mit `JJJJ-MM-TT` stimmt die Reihenfolge im Finder immer automatisch.
 
-### Einrichten
+### In 2 Minuten einrichten
 
-1. „Einstellungen“ öffnen, Abschnitt „Ordnungssystem“.
-2. Bei „Basisordner“ auf „Wählen...“ klicken. Gut geeignet ist ein Ordner in iCloud Drive oder „Dokumente“.
-3. Entscheiden, ob Start-Kategorien angelegt werden sollen (Anschaffungen, Arbeit, Arzt, Auto, Finanzen, Versicherung, Wohnen).
-4. „Grundstruktur anlegen“ klicken und bestätigen.
+1. Klicke oben rechts auf **Einstellungen** und scrolle zum Abschnitt **Ordnungssystem**.
+2. Klicke bei **Basisordner** auf **Wählen...** und wähle einen zentralen Ort – sehr empfehlenswert ist ein neuer Ordner in **iCloud Drive** (dann hast du deine Dokumente auch auf iPhone und iPad dabei) oder im Ordner **Dokumente**.
+3. Entscheide, ob die bewährten Start-Kategorien gleich mit angelegt werden sollen (Anschaffungen, Arbeit, Arzt, Auto, Finanzen, Versicherung, Wohnen).
+4. Klicke auf **Grundstruktur anlegen** und bestätige.
 
-Vorhandene Ordner und Dateien bleiben unberührt, es werden nur fehlende Ordner ergänzt. Danach ist der Sortiermodus „Ablage“ aktiv, und der Eingang wird dem Autopiloten als überwachter Ordner hinzugefügt. Gestartet wird der Autopilot dadurch nicht.
+Bestehende Dateien werden dabei nicht angerührt. Das Programm schaltet automatisch in den Sortiermodus **Ablage** und merkt sich `01 Eingang` für den Autopiloten (ohne ihn ungefragt zu starten).
 
-### Der Einrichtungsassistent
+### Der Einrichtungsassistent (maßgeschneiderte Kategorien)
 
-Statt der Start-Kategorien kannst du dir die Ablage passend zu deinem Alltag entwerfen lassen:
+Wenn du dir nicht sicher bist, welche Ordner zu deinem Leben passen, entwirft ein kleiner Assistent einen persönlichen Vorschlag für dich:
 
-1. In den Einstellungen bei „Ordnungssystem“ einen Basisordner wählen.
-2. „Assistent starten“ klicken.
-3. Fünf Fragen beantworten: Beruf, Alltag (zum Ankreuzen), regelmäßige Unterlagen, Hobbys und Vorhaben, gewünschter Detailgrad.
-4. „Vorschlag erstellen“ klicken.
-5. Den Vorschlag prüfen. Hake ab, was du nicht brauchst. Unter dem Baum stehen Beispiele, wie deine Dateien heißen würden.
-6. „Ausgewählte Ordner anlegen“ klicken.
+1. Wähle in den **Einstellungen** unter **Ordnungssystem** deinen Basisordner.
+2. Klicke auf **Assistent starten**.
+3. Beantworte fünf kurze Fragen zu deinem Alltag (Beruf, Familie/Wohnen, typische Unterlagen, Hobbys und wie fein du unterteilen möchtest).
+4. Klicke auf **Vorschlag erstellen**.
+5. Prüfe den Ordnerbaum und entferne einfach den Haken bei Ordnern, die du nicht brauchst. Darunter siehst du direkt Beispiel-Dateinamen.
+6. Klicke auf **Ausgewählte Ordner anlegen**.
 
-> Hinweis: Der Assistent stellt eine KI-Anfrage und übermittelt dafür deine Antworten an den eingestellten KI-Anbieter. Ohne KI erhältst du einen festen Standardvorschlag.
+> Hinweis: Der Assistent sendet deine fünf Antworten einmalig an den eingestellten KI-Anbieter. Ohne KI bekommst du einen festen Standardvorschlag.
 
-Du kannst die Kategorien jederzeit im Finder ändern: Ordner anlegen, umbenennen, verschieben. Das Programm arbeitet immer mit dem, was gerade in „03 Ablage“ liegt.
+Du kannst deine Kategorien später jederzeit ganz normal im Finder umbenennen, ergänzen oder löschen. Dateien_Aktionen orientiert sich immer live an den Ordnern, die aktuell in `03 Ablage` liegen.
 
-### Die Sortiermodi
+### Die beiden Sortiermodi
 
-| Modus | Verhalten |
+| Modus | Was passiert beim Sortieren |
 | --- | --- |
-| Frei | Die KI schlägt Ordner frei vor. Sortiert wird in Unterordner des gescannten Ordners. |
-| Ablage | Die KI wählt aus den vorhandenen Kategorien in „03 Ablage“. Sortiert wird immer dorthin, egal welchen Ordner du scannst. |
+| **Frei** | Die KI erfindet passende Unterordner direkt innerhalb des Ordners, den du gerade scannst. Gut zum einmaligen Aufräumen eines fremden Ordners. |
+| **Ablage** | Die KI sortiert strikt in deine festen Kategorien unter `03 Ablage` (oder in ein laufendes Projekt) – egal ob du Downloads, Schreibtisch oder Eingang scannst. |
 
-Im Modus „Ablage“ entstehen neue Kategorien nur, wenn du sie in der Vorschau stehen lässt. Ordner, deren Name mit `_` beginnt (etwa `_Archiv`), werden nicht als Ziel angeboten.
+### Dein entspannter Alltag mit dem Ordnungssystem
 
-### Der tägliche Ablauf
-
-1. Neues landet im Eingang. Lege Downloads dort ab oder lass den Autopiloten „Downloads“ mit überwachen.
-2. „Eingang“ klicken, dann „2. KI-Vorschau“.
-3. Vorschläge prüfen, „Jetzt anwenden“.
-4. Der Zähler am Knopf „Eingang“ zeigt, was noch wartet.
+1. Alles Neue (Downloads, Scans, Anhänge) legst du einfach in `01 Eingang` ab.
+2. Einmal pro Woche klickst du im Bereich **Dateien** auf den gelben Knopf **Eingang** (die Zahl zeigt dir, wie viele Dateien warten) und dann auf **2. KI-Vorschau**.
+3. Kurz prüfen, **Jetzt anwenden** klicken – fertig. Dein Briefkasten ist wieder leer.
 
 ## 8. Projekte
 
-Ein Projekt ist etwas zeitlich Begrenztes: ein Umzug, eine Steuererklärung, eine Feier, eine Bewerbung. Projekte liegen in „02 Projekte“.
+Ein Projekt ist alles, was einen Anfang und irgendwann ein Ende hat: ein Umzug, eine Urlaubsreise, eine Küchenrenovierung, eine Hochzeit oder eine Bewerbung. Alle Projekte liegen ordentlich beisammen in `02 Projekte`.
 
-### Projekt anlegen
+### Ein Projekt anlegen
 
-1. Reiter „Projekte“ öffnen.
-2. Einen Namen eingeben.
-3. Optional einen Termin wählen.
-4. „Projekt anlegen“ klicken.
+1. Klicke ganz oben in der Leiste auf **Projekte**.
+2. Gib einen kurzen, klaren Namen ein, zum Beispiel `Umzug` oder `Sommerurlaub Italien`.
+3. Optional: Trage ein Zieldatum (Termin) ein, falls das Vorhaben einen festen Stichtag hat.
+4. Klicke auf **Projekt anlegen**.
 
-Mit Termin heißt der Ordner zum Beispiel `2026-12-05_Umzug`. Solche Projekte sortieren sich von selbst nach Datum. Ohne Termin heißt er einfach `Voicey` und gilt als laufender Arbeitsordner.
+Mit Termin benennt das Programm den Ordner automatisch mit Datum vorn (z. B. `2026-12-05_Umzug`), sodass das dringendste Projekt immer oben steht. Ohne Termin entsteht ein einfacher Ordner wie `Küchenrenovierung`.
 
-### Die Projektliste
+### Wie Dateien ins Projekt kommen
 
-Die Liste zeigt je Projekt den Termin mit Abstand („in 19 Tagen“), die Zahl der Dateien und den Knopf „Im Finder“. Ist ein Termin vorbei, erinnert die Liste ans Abschließen.
+Solange ein Projekt aktiv in `02 Projekte` liegt, kennt die KI es automatisch. Scannst du eine Datei, die eindeutig dazu gehört (z. B. den Mietvertrag oder das Angebot der Umzugsfirma), schlägt die KI-Vorschau direkt deinen Projektordner als Ziel vor. Natürlich kannst du auch jederzeit im Finder selbst Dateien hineinziehen.
 
-### Dateien einem Projekt zuordnen
+### Projekt abschließen, wenn es vorbei ist
 
-Im Sortiermodus „Ablage“ kennt die KI deine laufenden Projekte. Gehört eine Datei eindeutig dazu, schlägt die Vorschau den Projektordner vor. Du kannst das in der Vorschau ändern. Natürlich kannst du Dateien auch von Hand im Finder in den Projektordner legen.
+Ist der Urlaub vorbei oder der Umzug geschafft, räumst du deinen „Schreibtisch“ mit drei Klicks wieder frei:
 
-### Projekt abschließen
+1. Klicke beim fertigen Projekt auf **Abschließen…**.
+2. Wähle aus, was mit dem gesamten Projektordner passieren soll:
+   - **Archiv:** Das Projekt ist erledigt, du möchtest die Unterlagen aber sicher aufbewahren (Standard für die meisten Projekte).
+   - **Ablage:** Du brauchst die Unterlagen dauerhaft im Alltag und ordnest den Ordner einer Kategorie in `03 Ablage` zu (z. B. `Wohnen`).
+   - **Papierkorb:** Wird gar nicht mehr gebraucht.
+3. Klicke auf **Verschieben** und bestätige.
 
-1. Beim Projekt auf „Abschließen…“ klicken.
-2. Wählen, wohin der ganze Ordner wandert:
-   - **Archiv:** aufbewahren, wird kaum noch gebraucht.
-   - **Ablage:** wird weiterhin gebraucht. Wähle die Kategorie.
-   - **Papierkorb:** kann weg.
-3. „Verschieben“ klicken und bestätigen.
-
-Archiv und Ablage lassen sich unter „Protokoll & Rückgängig“ zurücknehmen. Aus dem Papierkorb holst du das Projekt im Finder über „Zurücklegen“ zurück.
+> Beispiel: Nach deiner Küchenrenovierung liegen 25 Angebote, Pläne und Rechnungen im Projekt `2026-06-01_Kueche`. Nach Abschluss schiebst du den ganzen Ordner mit einem Klick ins `Archiv` oder unter `03 Ablage/Wohnen`.
 
 ## 9. Steuer
 
-### Tags statt Ordner
+Zur Steuererklärung beginnt bei vielen das große Suchen in zehn verschiedenen Ordnern. Dateien_Aktionen löst das ohne doppelte Dateien:
 
-Steuerrelevante Belege bleiben dort, wo sie thematisch hingehören: die Arztrechnung bei „Arzt“, der Versicherungsbeitrag bei „Versicherung“. Zusätzlich tragen sie den Finder-Tag `Steuer` mit Jahr, etwa `Steuer 2026`. So gibt es jede Datei nur einmal, und trotzdem findest du alle Belege eines Jahres sofort.
+### Das Prinzip: Etiketten (Tags) statt Extra-Ordner
 
-### Wie der Tag entsteht
+Jeder Beleg bleibt in dem Ordner, in den er inhaltlich gehört – die Zahnarztrechnung bei `Arzt`, die Kfz-Versicherung bei `Auto`, die Handwerkerrechnung bei `Wohnen`. Gleichzeitig bekommt die Datei ein unsichtbares Etikett (Finder-Tag) wie `Steuer 2026`.
 
-- **Automatisch:** Erkennt die KI beim Sortieren einen Beleg als steuerrelevant, setzt das Programm den Tag beim Anwenden. Voraussetzung ist der Haken „Finder-Tags setzen“.
-- **Von Hand:** Im Finder die Datei auswählen, Rechtsklick → „Tags…“, und `Steuer 2026` eintragen. Auch solche Tags findet die Übersicht.
+- **Automatisch durch die KI:** Beim Sortieren erkennt die KI steuerrelevante Belege und setzt das Tag automatisch (sofern der Haken **macOS Finder-Tags & Spotlight-Kommentar setzen** aktiv ist). Dabei zählt immer das Steuerjahr, zu dem der Beleg gehört – eine im Januar 2026 erhaltene Bescheinigung für 2025 bekommt also `Steuer 2025`.
+- **Jederzeit von Hand ergänzbar:** Im Finder einfach Rechtsklick auf eine Datei -> **Tags…** und `Steuer 2026` eintippen. Das Programm findet diese Dateien genauso.
 
-Das Jahr ist das, für dessen Steuererklärung der Beleg zählt. Eine im Januar 2026 ausgestellte Lohnsteuerbescheinigung für 2025 erhält `Steuer 2025`.
+> Hinweis: Die Markierung durch die KI ist eine praktische Vorsortierung, ersetzt aber keine Steuerberatung. Prüfe die Liste vor der Abgabe selbst.
 
-> Hinweis: Die Einschätzung der KI ist eine Hilfe, keine Steuerberatung. Prüfe die Liste, bevor du sie weitergibst.
+### Steuererklärung in 2 Minuten vorbereiten
 
-### Die Übersicht
+1. Klicke ganz oben in der Leiste auf **Steuer**.
+2. Wähle das gewünschte Steuerjahr aus. Du siehst sofort alle gefundenen Belege dieses Jahres samt Ordner. Mit **Im Finder** springst du bei Fragen direkt zur Datei.
+3. Klicke auf **In Ordner kopieren…** und wähle ein Ziel (z. B. deinen Schreibtisch oder einen USB-Stick).
 
-1. Reiter „Steuer“ öffnen.
-2. Oben das Jahr wählen. Die Liste zeigt alle Dateien mit diesem Tag samt Ordner.
-3. „Im Finder“ zeigt eine Datei an ihrem Ort.
-
-Gesucht wird im gesamten Basisordner des Ordnungssystems.
-
-### Belege gesammelt kopieren
-
-1. Jahr wählen.
-2. „In Ordner kopieren…“ klicken.
-3. Im Dialog einen Zielordner wählen.
-
-Dort entsteht `Steuer-Belege` mit Jahr, unterteilt nach Kategorie. Es sind Kopien; die Originale bleiben an ihrem Platz. Die Kopien lassen sich unter „Protokoll & Rückgängig“ wieder entfernen.
+Das Programm erstellt dort einen Ordner `Steuer-Belege` mit dem gewählten Jahr, sauber nach Kategorien sortiert. Es handelt sich um Kopien – deine Originale bleiben ordentlich in deiner Ablage liegen. Diesen Ordner kannst du direkt an deine Steuerberatung weitergeben oder für ELSTER nutzen.
 
 ## 10. Autopilot
 
-Der Autopilot überwacht Ordner und sortiert neue Dateien **ohne Vorschau**. Schalte ihn ein, wenn du den Vorschlägen vertraust.
+Der Autopilot ist dein automatischer Assistent im Hintergrund: Er schaut regelmäßig in ausgewählte Ordner und sortiert neue Dateien selbstständig ein – **ohne dass du vorher eine Vorschau bestätigen musst**.
 
-### Einrichten
+> Tipp für Einsteiger: Nutze zuerst ein paar Tage lang die normale **2. KI-Vorschau**. Erst wenn du merkst, dass dir die Vorschläge fast immer gefallen, schalte den Autopiloten ein.
 
-1. Reiter „Autopilot / Wächter“ öffnen.
-2. Bei „Überwachte Ordner“ die Ordner eintragen, einen pro Zeile, oder „Ordner hinzufügen...“ nutzen.
-3. Optional einen „zentralen Zielordner“ wählen.
-4. „Autopilot-Einstellungen speichern“ klicken.
-5. „Autopilot starten“ klicken.
+### Autopilot sicher einrichten und testen
 
-Mit „Jetzt sofort prüfen“ löst du einen einzelnen Durchlauf aus, ohne den Autopiloten dauerhaft zu starten.
+1. Klicke oben auf **Dateien** und dann auf den Unterreiter **Autopilot / Wächter**.
+2. Trage unter **Überwachte Ordner** den oder die Ordner ein, die beobachtet werden sollen (am besten beginnst du nur mit `01 Eingang`). Über **Ordner hinzufügen...** wählst du ihn bequem aus.
+3. Klicke auf **Autopilot-Einstellungen speichern**.
+4. Teste zuerst gefahrlos mit **Jetzt sofort prüfen**: Der Autopilot macht genau einen Durchlauf und bleibt danach aus. Im Bereich **Verlauf** kannst du sofort prüfen, was er getan hat – und es bei Bedarf rückgängig machen.
+5. Wenn alles passt, klicke auf **Autopilot starten**.
 
-### Die Einstellungen
+### Die Einstellungen verständlich erklärt
 
 | Einstellung | Bedeutung |
 | --- | --- |
-| Überwachte Ordner | Nur Dateien direkt im Ordner werden beachtet, keine Unterordner |
-| Zentraler Zielordner | Leer: im Modus „Ablage“ wird in die Ablage sortiert, sonst in Unterordner des überwachten Ordners |
-| Prüf-Intervall | Wie oft nachgesehen wird, in Sekunden |
-| Mindestalter Datei | Wartezeit, bevor eine neue Datei angefasst wird |
-| Finder-Tags setzen | Wie in der Vorschau |
-| System-Mitteilung | Meldet jede Sortierung |
-| Kopieren statt Verschieben | Lässt die Originale liegen |
+| Überwachte Ordner | Nur Dateien direkt auf der obersten Ebene dieser Ordner werden sortiert, keine Unterordner |
+| Zentraler Zielordner | Leer lassen, wenn das Ordnungssystem (`03 Ablage`) genutzt werden soll |
+| Prüf-Intervall | Alle wie viele Sekunden nach neuen Dateien geschaut wird |
+| Mindestalter Datei | Sicherheits-Wartezeit (in Sekunden), damit laufende Downloads nicht zu früh angefasst werden |
+| Finder-Tags setzen | Hängt automatisch Schlagwörter und Steuer-Tags an |
+| System-Mitteilung | Zeigt oben rechts am Mac eine kurze Meldung, sobald eine Datei einsortiert wurde |
+| Kopieren statt Verschieben | Lässt die Originaldatei zusätzlich im überwachten Ordner liegen |
 
-Unfertige Downloads werden übersprungen.
+### Was passiert mit unklaren Dateien?
 
-### Autopilot und Ablage
+Im Modus **Ablage** legt der Autopilot **niemals eigenmächtig neue Kategorien** an. Passt eine neue Datei in keinen deiner bestehenden Ordner, lässt der Autopilot sie einfach sicher im Eingang liegen und zeigt dir an, wie viele Dateien dort auf deine manuelle Prüfung warten.
 
-Im Sortiermodus „Ablage“ legt der Autopilot **keine neuen Kategorien** an. Dateien, für die keine Kategorie passt, bleiben im Eingang. Der Reiter zeigt dann, wie viele warten. Sortiere sie über die KI-Vorschau ein. Dateien, die zu einem laufenden Projekt gehören, legt der Autopilot in das Projekt.
+> Achtung: Wenn du auch deinen Ordner **Downloads** in die Liste aufnimmst, räumt der Autopilot jede heruntergeladene Datei nach Ablauf der Wartezeit automatisch in deine Ablage. Füge **Downloads** nur hinzu, wenn du das ausdrücklich möchtest.
 
-> Achtung: Steht „Downloads“ in der Liste und ist der Modus „Ablage“ aktiv, räumt der Autopilot auch „Downloads“ in die Ablage.
+### Hintergrunddienst (läuft auch bei geschlossenem Fenster)
 
-### Hintergrunddienst
-
-Mit „macOS Hintergrunddienst“ → „Aktivieren“ läuft der Autopilot ab der Anmeldung am Mac, auch ohne geöffnetes Fenster. Derselbe Dienst führt auch geplante Sicherungen aus. Der Autopilot arbeitet darin nur, solange er eingeschaltet ist.
-
-Jede Sortierung des Autopiloten steht im Protokoll und lässt sich rückgängig machen.
+Wenn du im Bereich **Autopilot / Wächter** den **macOS Hintergrunddienst** aktivierst, startet der Dienst automatisch beim Einschalten deines Mac – du musst das Fenster von Dateien_Aktionen dann nicht einmal geöffnet lassen. Derselbe Dienst führt auch deine geplanten Sicherungen aus (Kapitel 11). Der Autopilot sortiert darin aber nur, solange du ihn auch wirklich gestartet hast.
 
 ## 11. Sicherung
 
@@ -656,69 +650,107 @@ Zum Zurückholen muss der Eintrag noch im Papierkorb und sein ursprünglicher Pl
 
 ## 13. Fotos (Mediathek)
 
-Mit dem Bereich **Fotos (Mediathek)** durchsuchst und bearbeitest du deine Apple Fotos-Mediathek (einschließlich iCloud-Fotos) gezielt nach Kriterien, die Apple Fotos selbst nicht oder nur umständlich anbietet. Über die Schaltfläche **Fotos** oben rechts in der Kopfzeile springst du von überall direkt dorthin.
+Apple Fotos auf dem Mac zeigt zwar alle deine iPhone- und iCloud-Fotos an, macht aber viele alltägliche Aufräum-Aufgaben sehr mühsam: nach Dateigröße oder niedriger Auflösung filtern, alle Bilder ohne Album finden, in einem bestimmten Umkreis um einen Urlaubsort suchen, falsche GPS-Orte korrigieren oder Originale geordnet auf eine externe Festplatte kopieren. Genau dafür gibt es oben in der Leiste den eigenen Bereich **Fotos**.
 
-> Voraussetzung: Beim ersten Einlesen fragt macOS einmalig nach der Freigabe für deine Fotos-Mediathek. Ohne diese Freigabe kann das Programm keine Fotos lesen oder ändern. Falls du den Zugriff zuvor abgelehnt hast, öffne **Systemeinstellungen -> Datenschutz & Sicherheit -> Fotos** und aktiviere Dateien_Aktionen.
+> Voraussetzung: Beim ersten Einlesen fragt macOS einmalig nach der Freigabe für deine Fotos-Mediathek. Bestätige diese Abfrage mit **Erlauben**. Hast du zuvor abgelehnt, öffne **Systemeinstellungen -> Datenschutz & Sicherheit -> Fotos** und aktiviere dort Dateien_Aktionen.
 
-### Mediathek einlesen
+> Hinweis zu iCloud-Fotos („Mac-Speicher optimieren“): Wenn deine Originale in der iCloud liegen, um Speicherplatz auf dem Mac zu sparen, bleibt das auch so. Beim Einlesen, Filtern, Anzeigen der Galerie, bei der Duplikat-Suche und beim Ändern von Alben, Favoriten oder Orten lädt das Programm **keine Originale** auf deinen Mac herunter. Nur beim gezielten Kopieren auf ein externes Laufwerk oder in einen Ordner lädt es die ausgewählten Originale direkt ins Ziel.
 
-1. Klicke oben rechts auf **Fotos** oder wähle den Reiter **Fotos (Mediathek)**.
-2. Klicke auf **Mediathek einlesen**.
-3. Warte kurz, bis Fotos, Videos und Alben katalogisiert sind. Der Stand wird zwischengespeichert, sodass das Filtern danach sofort reagiert.
+### Schritt 1: Mediathek einlesen
 
-### Nach Zeit, Ort, Art, Album und Größe filtern
+1. Klicke ganz oben in der Bereichs-Leiste auf **Fotos**.
+2. Klicke oben rechts auf **Mediathek einlesen**.
+3. Warte kurz, bis alle Fotos, Videos und Alben erfasst sind. Das Programm merkt sich diesen Stand lokal, sodass danach jedes Filtern und Suchen in Sekundenbruchteilen reagiert.
 
-Alle Filter lassen sich frei kombinieren:
+Nach größeren Änderungen direkt in der Apple Fotos-App kannst du jederzeit erneut auf **Mediathek einlesen** klicken, um den Stand aufzufrischen.
 
-- **Schnellfilter-Karten:** Ein Klick zeigt sofort alle **Screenshots**, **Videos** (größte zuerst), **Ohne Album** (noch unsortierte Medien), **Favoriten** oder **Speicherfresser** über 20 MB.
-- **Zeitraum:** Wähle ein Start- und Enddatum (**Von – Bis**), filtere nach **Älter als** (z. B. 30 Tage oder 1 Jahr) oder zeige gezielt Medien **Ohne Aufnahmedatum**.
-- **Ort und Umkreis:** Gib einen Ortsnamen (z. B. eine Stadt, Region oder Insel) ein, wähle den Umkreis in Kilometern und klicke auf **Suchen**. Darunter erscheinen klickbare Schaltflächen für deine häufigsten Aufnahmeorte. Über **GPS-Status** findest du auch Fotos ohne Ortsangabe.
-- **Album, Größe, Auflösung und Sortierung:** Filtere nach einem bestimmten Album oder nach **In keinem Album (unsortiert)**. Über **Größe MB (≥ / ≤)** findest du sowohl große Speicherfresser als auch sehr kleine Dateien. Über **Auflösung (Qualität)** filterst du gezielt nach Bildern mit geringer Pixelzahl (z. B. `< 1 MP` für Thumbnails oder alte Handyfotos — auch bei reinen iCloud-Fotos exakt). Sortiere nach Datum oder nach Dateigröße.
+### Die Bildkarten verstehen (was du auf einen Blick siehst)
 
-> Hinweis zu iCloud-Fotos („Mac-Speicher optimieren“): Beim Einlesen, Filtern, Anzeigen von Vorschaubildern, bei der Duplikat-Suche sowie beim Ändern von Alben, Orten oder Löschen werden keine Originale aus der iCloud auf deinen Mac heruntergeladen. Nur beim gezielten Export auf ein externes Laufwerk oder in einen Ordner lädt das Programm die ausgewählten Originale direkt ins Ziel.
+Jedes Bild in der Galerie zeigt dir alle wichtigen Angaben direkt auf seiner Karte:
 
-### Fotos auf ein externes Laufwerk oder in einen Ordner kopieren
+- **Kästchen oben links:** Ein Klick auf die Karte markiert das Bild für Massenaktionen (Löschen, Album, Ort, Kopieren). Tipp: Halte die **Umschalttaste (Shift)** gedrückt und klicke auf ein zweites Bild, um alle Bilder dazwischen auf einen Schlag mit zu markieren.
+- **Herz oben rechts:** Ein direkter Klick schaltet den Favoriten sofort in Apple Fotos um – ohne das Bild vorher auszuwählen.
+- **Lupe oben rechts:** Öffnet das Bild groß und zeigt Aufnahmedatum, Größe, Pixel-Auflösung, Alben und GPS-Koordinaten. Dort kannst du es ebenfalls als Favorit markieren, löschen oder Apple Fotos öffnen.
+- **Angaben unter dem Bild:** Dateiname, Aufnahmedatum, Dateigröße, Pixel-Auflösung (z. B. `4032×3024 px`) sowie ein farbiges Schild für den Album-Status (blauer Albumname, wenn es bereits einsortiert ist, oder gelbes Schild **Kein Album**, wenn es noch unsortiert ist).
+- **Auswahl schnell aufheben:** Klicke oben in der Aktionsleiste auf **Alle demarkieren** oder drücke einfach die **Esc-Taste** auf deiner Tastatur.
 
-Originale, die nur in iCloud liegen, lädt das Programm beim Kopieren automatisch in voller Qualität nach. Die Originale in Apple Fotos bleiben dabei unverändert.
+### Alle Filtermöglichkeiten im Überblick
 
-1. Wähle einzelne Fotos per Klick (oder mit gedrückter Umschalttaste einen ganzen Bereich) oder nutze **Seite wählen** bzw. **Alle Treffer wählen**.
-2. Klicke auf **Auf Laufwerk / Ordner kopieren**.
-3. Wähle ein angeschlossenes externes Laufwerk aus der Schnellliste oder klicke auf **Durchsuchen…** für einen beliebigen Zielordner.
-4. Lege die gewünschte **Ordnerstruktur** (z. B. `Jahr / Monat` oder `Jahr / Album`) und das **Dateiformat** (**Original unverändert** oder **Kompatibles JPEG**) fest.
-5. Lass den Haken bei **Bereits vorhandene Dateien am Ziel überspringen** gesetzt, wenn du denselben Zielordner später erneut aktualisieren willst.
-6. Klicke auf **Jetzt kopieren**. Der Fortschrittsbalken zeigt den aktuellen Stand und lässt sich jederzeit abbrechen.
+Oben über der Galerie stehen zuerst sechs **Schnellfilter-Karten** für die häufigsten Fragen: **Alle Medien**, **Screenshots**, **Videos** (größte zuerst), **Ohne Album**, **Favoriten** und **Speicherfresser** (`> 20 MB`).
 
-### Alben anlegen, Favoriten setzen und sicher löschen
+Darunter kannst du alle Filter fein kombinieren:
 
-- **In Album:** Legt ausgewählte Treffer in ein bestehendes Album oder erstellt direkt ein neues Album in Apple Fotos. Jede Bildkarte zeigt darunter direkt an, ob das Foto bereits in einem Album liegt oder noch keinem Album zugeordnet ist. Beim Auswählen eines bestehenden Albums prüft das Programm sofort, welche Fotos bereits enthalten sind, und fügt nur die neuen hinzu.
-- **Ort ändern:** Korrigiert oder ergänzt die GPS-Koordinaten für einzelne oder mehrere ausgewählte Fotos (z. B. wenn ein Handy ohne GPS-Empfang einen falschen Ort gespeichert hat) oder entfernt falsche Ortsangaben.
-- **Favorit:** Markiert alle ausgewählten Fotos mit einem Herz.
-- **Löschen:** Verschiebt ausgewählte Fotos und Videos in **Zuletzt gelöscht** (30 Tage wiederherstellbar). macOS bittet dabei immer noch einmal um Bestätigung. Bei aktivem iCloud-Fotos verschwinden die gelöschten Bilder danach automatisch auch vom iPhone.
+- **Medienart und Album:** Wähle zum Beispiel **Nur Fotos**, **Nur Videos**, **Screenshots**, **Live Photos** oder ein bestimmtes Album (oder **In keinem Album**). Wenn du **Medienart** oder **Album** umstellst, werden vorherige Filter automatisch zurückgesetzt, damit du immer alle passenden Bilder der neuen Auswahl siehst.
+- **Zeitraum und Alter:** Filtere nach exaktem Start- und Enddatum (**Von – Bis**), nach **Älter als** (z. B. 30 Tage oder 1 Jahr) oder gezielt nach **Ohne Aufnahmedatum**.
+- **Ort und Umkreis:** Tippe eine Stadt, Insel oder Region ein (z. B. `Gardasee`), wähle den Radius (5 bis 250 km) und klicke auf das Ortssymbol. Darunter findest du außerdem klickbare Schaltflächen für deine häufigsten Aufnahmeorte. Über **GPS-Status** findest du auch alle Bilder ohne Ortsangabe.
+- **Größe MB (≥ / ≤):** Mit **≥ Min** findest du große Speicherfresser (z. B. `50` für Videos ab 50 MB). Mit **≤ Max** findest du sehr kleine Dateien (z. B. `0,5` für Bilder bis 500 KB).
+- **Auflösung (Qualität):** Findet gezielt Bilder mit geringer Pixelzahl (`< 0,5 MP`, `< 1 MP`, `< 2 MP`, `< 5 MP`). Das ist die sicherste Methode, um winzige Vorschaubilder, alte Handyfotos oder stark verkleinerte Web-Bilder zu erkennen – auch bei reinen iCloud-Fotos.
 
-### Doppelte Fotos in der Mediathek finden
+### Praxisbeispiel 1: Alte Screenshots aufräumen
 
-1. Klicke im Bereich **Fotos (Mediathek)** oben rechts auf **Duplikate finden**.
-2. Wähle die gewünschte Genauigkeit (**Exakte Duplikate & komprimierte Kopien** oder **Auch sehr ähnliche Fotos & Serienbilder**) und klicke auf **Duplikate suchen**.
-3. Das Programm vergleicht alle Fotos anhand visueller Bild-Fingerabdrücke (die lokal zwischengespeichert werden, sodass spätere Prüfungen nur wenige Sekunden dauern) und schlägt in jeder Gruppe automatisch das beste Original zum Behalten vor.
-4. Markiere einzelne Kopien per Klick oder nutze **Alle Duplikat-Vorschläge markieren** und verschiebe sie über **Markierte sicher löschen** in **Zuletzt gelöscht**.
+1. Klicke im Bereich **Fotos** auf die Schnellfilter-Karte **Screenshots**.
+2. Wähle bei **Älter als** zum Beispiel **3 Monate** oder **1 Jahr**.
+3. Überfliege die Treffer. Klicke auf **Seite wählen** (oder **Alle Treffer wählen**) und nimm per Klick einzelne Screenshots heraus, die du noch behalten willst.
+4. Klicke auf **Löschen** und bestätige. macOS fragt noch einmal nach und verschiebt die Screenshots in **Zuletzt gelöscht** (30 Tage wiederherstellbar; über iCloud verschwinden sie automatisch auch vom iPhone).
+
+### Praxisbeispiel 2: Alle Urlaubsfotos von einem Ort in ein neues Album legen
+
+1. Tippe bei **Nach Ort & Umkreis suchen** dein Reiseziel ein (z. B. `Mallorca`), stelle den Umkreis auf **50 km** und klicke auf das Ortssymbol.
+2. Grenze bei Bedarf über **Zeitraum (Von – Bis)** auf deine Reisewoche ein.
+3. Klicke auf **Alle Treffer wählen** und dann auf **In Album**.
+4. Gib unter **Neues Album anlegen** einen Namen wie `Mallorca 2026` ein (oder wähle ein bestehendes Album) und klicke auf **Zu Album hinzufügen**.
+
+> Hinweis: Wenn du ein **bestehendes Album** auswählst, prüft das Programm sofort, welche der markierten Fotos bereits darin liegen, und fügt nur die neuen hinzu.
+
+### Praxisbeispiel 3: Falschen GPS-Ort korrigieren
+
+Manchmal speichern Handys in Gebäuden, Schluchten oder Flugzeugen ohne GPS-Empfang den letzten alten Standort – dann tauchen Fotos aus Arizona plötzlich bei San Francisco auf.
+
+1. Markiere die betroffenen Fotos per Klick.
+2. Klicke in der Aktionsleiste auf **Ort ändern**.
+3. Gib den richtigen Ort ein (z. B. `Antelope Canyon, Page, Arizona`) und klicke auf **Prüfen**, um den gefundenen Ort samt GPS-Koordinaten kurz zu kontrollieren.
+4. Klicke auf **Ort speichern**. Die neuen Koordinaten werden direkt in Apple Fotos geschrieben und über iCloud synchronisiert. Über **Ort entfernen** kannst du falsche Ortsangaben auch komplett löschen.
+
+### Praxisbeispiel 4: Fotos sicher auf eine externe Festplatte kopieren
+
+1. Schließe deine externe Festplatte oder deinen USB-Stick an den Mac an.
+2. Filtere die gewünschten Fotos (z. B. ein komplettes Jahr über **Zeitraum** oder ein bestimmtes Album) und klicke auf **Alle Treffer wählen**.
+3. Klicke auf **Auf Laufwerk / Ordner kopieren**.
+4. Klicke im Dialog einfach auf dein angezeigtes externes Laufwerk (oder wähle über **Durchsuchen…** einen beliebigen Ordner).
+5. Wähle die gewünschte **Ordnerstruktur** (sehr übersichtlich ist `Jahr / Monat`, z. B. `2026/2026-08/`) und das **Dateiformat**:
+   - **Original unverändert:** Behält volle Apple-Qualität (`HEIC` / `MOV`).
+   - **Kompatibles JPEG:** Wandelt Bilder in `.jpg` um – ideal für Fernseher, digitale Bilderrahmen oder Windows-PCs.
+6. Lass den Haken bei **Bereits vorhandene Dateien am Ziel überspringen** gesetzt. Wenn du später neue Fotos in denselben Ordner kopierst, werden bereits gesicherte Bilder einfach übersprungen.
+7. Klicke auf **Jetzt kopieren**. Originale aus der iCloud werden automatisch geladen, das originale Aufnahmedatum bleibt erhalten, und deine Bilder in Apple Fotos werden nicht verändert.
+
+### Praxisbeispiel 5: Doppelte Fotos in der Mediathek finden und aufräumen
+
+1. Klicke im Bereich **Fotos** oben rechts auf **Duplikate finden**.
+2. Wähle die Genauigkeit:
+   - **Exakte Duplikate & komprimierte Kopien (empfohlen):** Findet identische Bilder sowie Kopien in anderem Format oder geringerer Qualität (z. B. Original-HEIC und WhatsApp-JPEG).
+   - **Auch sehr ähnliche Fotos & Serienbilder:** Findet zusätzlich kurz hintereinander aufgenommene Serienfotos mit fast gleichem Motiv.
+3. Klicke auf **Duplikate suchen**. Beim ersten Mal berechnet das Programm visuelle Fingerabdrücke aller Fotos und speichert sie lokal ab – jeder spätere Suchlauf dauert dann nur wenige Sekunden.
+4. In jeder gefundenen Gruppe markiert das Programm das beste Bild (Favorit, höchste Auflösung, größte Datei, bereits in einem Album) grün als **Original** und die übrigen Kopien als **Duplikat**.
+5. Prüfe die Gruppen, klicke auf **Alle Duplikat-Vorschläge markieren** (oder wähle einzelne Bilder per Klick aus) und klicke auf **Markierte sicher löschen**. Alle gelöschten Kopien landen sicher für 30 Tage in **Zuletzt gelöscht**.
 
 ## 14. Protokoll & Rückgängig
 
-Jede Aktion, die Dateien umbenennt, verschiebt oder kopiert, wird festgehalten: Anwenden aus der Vorschau, Autopilot, Projekt abschließen, Steuer-Belege kopieren, Wiederherstellen aus einer Sicherung.
+Jede Aktion, die Dateien umbenennt, verschiebt oder kopiert, wird automatisch im Bereich **Verlauf** festgehalten: Anwenden aus der KI-Vorschau, Autopilot, Projekt abschließen, Steuer-Belege kopieren und Wiederherstellen aus einer Sicherung.
 
-### Eine Aktion zurücknehmen
+### Eine Aktion Schritt für Schritt zurücknehmen
 
-1. Reiter „Protokoll & Rückgängig“ öffnen.
-2. Den Eintrag suchen. Er trägt Datum, Uhrzeit und die Zahl der Aktionen.
-3. „Rückgängig machen“ klicken und bestätigen.
+1. Klicke ganz oben in der Bereichs-Leiste auf **Verlauf**.
+2. Suche den gewünschten Eintrag – jeder Eintrag zeigt Datum, Uhrzeit, eine Beschreibung und die Anzahl der betroffenen Dateien.
+3. Klicke auf **Rückgängig machen** und bestätige die Nachfrage.
 
-Verschobene Dateien kommen an ihren alten Ort und erhalten ihren alten Namen. Kopien werden wieder entfernt.
+Verschobene oder umbenannte Dateien landen sofort wieder an ihrem alten Platz mit ihrem alten Namen. Erstellte Kopien werden sauber wieder entfernt.
 
-### Was sich nicht zurücknehmen lässt
+### Was sich nicht über den Verlauf zurücknehmen lässt
 
-- **Papierkorb:** Gelöschtes holst du im Finder aus dem Papierkorb zurück.
-- **Gesetzte Finder-Tags** bleiben an der Datei.
-- **Dateien, die du danach selbst verschoben hast:** Das Programm findet sie nicht mehr und überspringt sie.
+- **Papierkorb:** Gelöschte Dateien holst du direkt im Finder aus dem Papierkorb zurück (Rechtsklick -> **Zurücklegen**).
+- **Apple Fotos „Zuletzt gelöscht“:** Gelöschte Fotos aus dem Bereich **Fotos** holst du innerhalb von 30 Tagen in der Apple Fotos-App unter **Zuletzt gelöscht** zurück.
+- **Gesetzte Finder-Tags** bleiben an der Datei bestehen.
+- **Dateien, die du danach selbst verschoben hast:** Das Programm findet sie am gespeicherten Ort nicht mehr und überspringt sie sicher.
 
 ## 15. Einstellungen
 
@@ -751,7 +783,7 @@ Basisordner, Grundstruktur, Einrichtungsassistent und Sortiermodus. Siehe Kapite
 
 ### Software-Aktualisierung
 
-Zeigt die installierte Version und sucht auf Wunsch nach einer neueren. Siehe Kapitel 16.
+Zeigt die installierte Version und sucht auf Wunsch nach einer neueren. Siehe Kapitel 17.
 
 ## 16. Datenschutz und Sicherheit
 
@@ -881,27 +913,39 @@ In allen Fällen bleibt die bisherige Version unverändert und funktioniert weit
 
 Das Programm vollständig beenden und neu starten.
 
+### Probleme im Bereich „Fotos (Mediathek)“
+
+- **Kein Zugriff auf Apple Fotos:** Öffne **Systemeinstellungen -> Datenschutz & Sicherheit -> Fotos**, aktiviere den Schalter für Dateien_Aktionen und starte das Programm bei Bedarf einmal neu.
+- **Ein Foto taucht am falschen Ort auf:** Manche Handys speichern bei fehlendem GPS-Empfang (z. B. in Schluchten oder Gebäuden) einen veralteten Standort. Klicke auf die Lupe des Fotos, prüfe die angezeigte GPS-Koordinate und korrigiere sie direkt über **Ort ändern**.
+- **Ein Foto zeigt nur wenige KB, sieht aber scharf aus:** Prüfe die Pixel-Anzeige direkt auf der Bildkarte (z. B. `4032×3024 px`). Einfarbige Screenshots lassen sich extrem klein komprimieren, und bei einzelnen iCloud-Fotos meldet Apple lokal manchmal nur die Größe einer kleinen Begleitdatei. Für wirklich schlechte Bildqualität nutze den Filter **Auflösung (Qualität)** mit `< 1 MP`.
+- **Export auf externe Festplatte startet nicht:** Prüfe im Finder, ob das externe Laufwerk noch angeschlossen und sichtbar ist.
+
 ## 19. Begriffe
 
 | Begriff | Erklärung |
 | --- | --- |
 | Ablage | Der Ordner „03 Ablage“ mit den dauerhaften Kategorien |
 | App-Passwort | Ein eigenes Passwort nur für ein Programm, in der Nextcloud erstellt und einzeln widerrufbar |
+| Belegter Platz | Was eine Datei auf der Festplatte wirklich belegt – und beim Löschen frei wird |
+| Bild-Fingerabdruck | Kurzer visueller Vergleichswert eines Fotos, mit dem doppelte und komprimierte Kopien blitzschnell erkannt werden |
 | Cache | Zwischenspeicher. Programme merken sich beispielsweise geladene Inhalte oder Grafikdaten. Der KI-Cache speichert frühere Analyseergebnisse und spart Credits. |
 | Credits | Guthaben im NotionaryAtlas-Konto für KI-Anfragen |
 | Datenvolume | Der Teil der Systemfestplatte, auf dem Programme, Benutzerdaten und veränderliche Systemdaten liegen |
-| Duplikat | Datei mit exakt gleichem Inhalt wie eine andere |
+| Duplikat | Datei oder Foto mit identischem oder nahezu gleichem Inhalt |
 | Eingang | Der Ordner „01 Eingang“ für alles Neue |
 | Finder-Tag | Schlagwort an einer Datei, im Finder sichtbar und durchsuchbar |
+| GPS-Koordinaten | Längen- und Breitengrad, an dem ein Foto aufgenommen wurde |
 | Hintergrunddienst | Läuft ab der Anmeldung am Mac ohne geöffnetes Fenster |
+| iCloud-Fotos | Apples Cloud-Speicher, der Fotos automatisch zwischen iPhone, iPad und Mac abgleicht |
+| Megapixel (MP) | Maß für die Bildauflösung (1 MP entspricht rund einer Million Bildpunkte; normale iPhone-Fotos haben 12 bis 48 MP, kleine Thumbnails unter 0,5 MP) |
 | NAS | Netzwerkspeicher, ein Laufwerk im eigenen Netz |
-| Belegter Platz | Was eine Datei auf der Festplatte wirklich belegt – und beim Löschen frei wird |
 | Spiegel | Sicherungsart, die die Dateien einzeln in gleicher Struktur ablegt |
-| Versteckter Ordner | Ordner, dessen Name mit einem Punkt beginnt; der Finder zeigt ihn normalerweise nicht |
-| Zwischenspeicher | Daten, die ein Programm jederzeit neu anlegen kann; Löschen kostet höchstens Zeit |
 | Texterkennung | Liest Text aus Scans und Fotos, auch OCR genannt |
+| Versteckter Ordner | Ordner, dessen Name mit einem Punkt beginnt; der Finder zeigt ihn normalerweise nicht |
 | Vorschau | Zeigt geplante Änderungen, bevor etwas passiert |
 | Zugangscode | Code aus dem NotionaryAtlas-Marketplace, der die KI freischaltet |
+| Zuletzt gelöscht | Sicherheitsordner in Apple Fotos, in dem gelöschte Fotos und Videos 30 Tage lang wiederherstellbar bleiben |
+| Zwischenspeicher | Daten, die ein Programm jederzeit neu anlegen kann; Löschen kostet höchstens Zeit |
 
 ## 20. Für Fortgeschrittene: die Kommandozeile
 

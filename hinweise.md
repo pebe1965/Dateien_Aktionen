@@ -1,7 +1,6 @@
-## Neu in 1.19.0
+## Neu in 1.19.1
 
-- **Aufgeräumte Bereichs-Navigation oben:** Jeder Bereich (**Dateien**, **Fotos**, **Projekte**, **Steuer**, **Sicherung**, **Speicherplatz**, **Verlauf**) steht jetzt sauber für sich — das Umschalten erfolgt jederzeit über die feste Leiste ganz oben. Die Quellordner-Auswahl erscheint nur noch im Bereich **Dateien**, sodass du z. B. bei den **Fotos** sofort den gesamten Platz für deine Bilder hast.
-- **Direkt als Favorit markieren & entfernen:** Jede Bildkarte hat jetzt oben rechts ein eigenes Herz (`🤍` / `❤️`) zum direkten Umschalten, zusätzlich gibt es einen Favoriten-Knopf in der Großvorschau und eine intelligente Umschaltung in der Aktionsleiste.
-- **Optimiert für iPhone & iPad:** Kompakterer Header, wischbare Bereichs-Leiste, passende 2-Spalten-Filter im iPad-Hochformat, dauerhaft erreichbare Vorschau-Lupe auf Touch-Geräten und sauber klebende Aktionsleisten.
+- **Ausführliches, einsteigerfreundliches Handbuch:** Das eingebaute Handbuch wurde komplett überarbeitet und führt jetzt wie ein persönlicher Assistent Schritt für Schritt durch alle Bereiche — inklusive neuer Einstiegstabelle („Was willst du heute erledigen?“), 5-Minuten-Probelauf, Alltagsbeispielen für Dateien, Ordnungssystem, Projekte, Steuer und Autopilot sowie 5 konkreten Praxisbeispielen für den neuen Bereich **Fotos** (Screenshots, Urlaubsalbum, GPS-Ort korrigieren, Export auf externe Festplatte und Duplikate).
+- **Erweiterte Problemlösungen & Begriffe:** Neue Hilfestellungen und laienverständliche Erklärungen rund um iCloud-Fotos, Megapixel, GPS-Koordinaten, Bild-Fingerabdrücke und „Zuletzt gelöscht“.
 
 Installation: DMG öffnen, App in „Programme“ ziehen (bei Nachfrage „Ersetzen“). Einstellungen, Verlauf und Zugangscode bleiben erhalten.
