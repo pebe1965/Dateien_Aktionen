@@ -49,6 +49,21 @@ EXPORT_STATUS: Dict[str, Any] = {
     "letzte_fehler": [],
 }
 
+DUPLIKAT_STATUS: Dict[str, Any] = {
+    "laeuft": False,
+    "fertig": False,
+    "abbrechen": False,
+    "modus": "exakt",
+    "phase": "",
+    "erledigt": 0,
+    "gesamt": 0,
+    "gruppen_anzahl": 0,
+    "duplikate_anzahl": 0,
+    "einsparung_bytes": 0,
+    "fehler": "",
+    "gruppen": [],
+}
+
 
 class FotosFehler(Exception):
     """Verständliche Fehlermeldung für die Oberfläche."""
@@ -72,6 +87,10 @@ def _thumbs_dir() -> Path:
 
 def _orte_cache_pfad() -> Path:
     return _fotos_dir() / "orte_cache.json"
+
+
+def _hashes_cache_pfad() -> Path:
+    return _fotos_dir() / "hashes.json"
 
 
 def _helfer_pfad() -> Path:
@@ -633,10 +652,61 @@ def loesche_fotos(ids: List[str]) -> dict:
     if idx:
         idx["items"] = [it for it in idx.get("items", []) if it.get("id") not in geloescht_set]
         _speichere_index(idx)
+    # Auch aus aktuellem Duplikat-Ergebnis entfernen
+    with _LOCK:
+        if DUPLIKAT_STATUS["gruppen"]:
+            neue_gruppen = []
+            dups_sum = 0
+            einsparung = 0
+            for grp in DUPLIKAT_STATUS["gruppen"]:
+                rest = [m for m in grp["items"] if m["id"] not in geloescht_set]
+                if len(rest) >= 2:
+                    rest[0]["behalten"] = True
+                    for m in rest[1:]:
+                        m["behalten"] = False
+                    spar = sum(int(m.get("size") or 0) for m in rest[1:])
+                    neue_gruppen.append({
+                        "gruppe_id": grp["gruppe_id"],
+                        "einsparung_bytes": spar,
+                        "items": rest,
+                    })
+                    dups_sum += len(rest) - 1
+                    einsparung += spar
+            DUPLIKAT_STATUS["gruppen"] = neue_gruppen
+            DUPLIKAT_STATUS["gruppen_anzahl"] = len(neue_gruppen)
+            DUPLIKAT_STATUS["duplikate_anzahl"] = dups_sum
+            DUPLIKAT_STATUS["einsparung_bytes"] = einsparung
     return {
         "ok": True,
         "geloescht": int(res.get("deleted") or len(sauber)),
         "hinweis": "Die Fotos wurden in „Zuletzt gelöscht“ verschoben (30 Tage wiederherstellbar) und werden über iCloud abgeglichen.",
+    }
+
+
+def pruefe_album_mitgliedschaft(ids: List[str], album_id: str) -> dict:
+    """Prüft im lokalen Index, wie viele der ausgewählten Fotos bereits im gewählten Album liegen."""
+    sauber = [str(i) for i in (ids or []) if i]
+    album_id = (album_id or "").strip()
+    if not sauber or not album_id:
+        return {"ok": True, "gesamt": len(sauber), "bereits_vorhanden": 0, "neu": len(sauber), "album_titel": ""}
+
+    idx = lade_index()
+    if not idx:
+        return {"ok": True, "gesamt": len(sauber), "bereits_vorhanden": 0, "neu": len(sauber), "album_titel": ""}
+
+    album_titel = next((a.get("title", "") for a in idx.get("albums", []) if a.get("id") == album_id), "")
+    by_id = {it.get("id"): it for it in idx.get("items", [])}
+    bereits = 0
+    for aid in sauber:
+        it = by_id.get(aid)
+        if it and album_id in (it.get("albums") or []):
+            bereits += 1
+    return {
+        "ok": True,
+        "gesamt": len(sauber),
+        "bereits_vorhanden": bereits,
+        "neu": max(0, len(sauber) - bereits),
+        "album_titel": album_titel,
     }
 
 
@@ -649,7 +719,30 @@ def zu_album_hinzufuegen(ids: List[str], album_id: str = "", neuer_name: str = "
     if not neuer_name and not album_id:
         raise FotosFehler("Bitte ein bestehendes Album wählen oder einen neuen Albumnamen eingeben.")
 
-    payload = {"ids": sauber}
+    bereits_vorhanden = 0
+    zu_senden = list(sauber)
+    idx = lade_index()
+    if not neuer_name and album_id and idx:
+        by_id = {it.get("id"): it for it in idx.get("items", [])}
+        neu_liste = []
+        for aid in sauber:
+            it = by_id.get(aid)
+            if it and album_id in (it.get("albums") or []):
+                bereits_vorhanden += 1
+            else:
+                neu_liste.append(aid)
+        zu_senden = neu_liste
+        if not zu_senden:
+            album_titel = next((a.get("title", "") for a in idx.get("albums", []) if a.get("id") == album_id), "")
+            return {
+                "ok": True,
+                "album_id": album_id,
+                "album_titel": album_titel,
+                "hinzugefuegt": 0,
+                "bereits_vorhanden": bereits_vorhanden,
+            }
+
+    payload = {"ids": zu_senden}
     if neuer_name:
         payload["new_album_title"] = neuer_name
     else:
@@ -663,13 +756,13 @@ def zu_album_hinzufuegen(ids: List[str], album_id: str = "", neuer_name: str = "
     ziel_titel = res.get("album_title") or neuer_name
 
     # Lokalen Index aktualisieren
-    id_set = set(sauber)
+    id_set = set(zu_senden)
     idx = lade_index()
     if idx and ziel_id:
         albums = idx.setdefault("albums", [])
         gefunden = next((a for a in albums if a.get("id") == ziel_id), None)
         if not gefunden:
-            albums.append({"id": ziel_id, "title": ziel_titel, "count": len(sauber)})
+            albums.append({"id": ziel_id, "title": ziel_titel, "count": len(zu_senden)})
         for it in idx.get("items", []):
             if it.get("id") in id_set:
                 albs = it.setdefault("albums", [])
@@ -688,7 +781,8 @@ def zu_album_hinzufuegen(ids: List[str], album_id: str = "", neuer_name: str = "
         "ok": True,
         "album_id": ziel_id,
         "album_titel": ziel_titel,
-        "hinzugefuegt": int(res.get("added") or len(sauber)),
+        "hinzugefuegt": int(res.get("added") or len(zu_senden)),
+        "bereits_vorhanden": bereits_vorhanden,
     }
 
 
@@ -970,4 +1064,261 @@ def starte_export(
 def abbrechen_export() -> dict:
     with _LOCK:
         EXPORT_STATUS["abbrechen"] = True
+    return {"ok": True}
+
+
+# --- DUPLIKATE & ÄHNLICHE FOTOS IN DER MEDIATHEK ---
+
+def _lade_hashes_cache() -> Dict[str, str]:
+    pfad = _hashes_cache_pfad()
+    if pfad.is_file():
+        try:
+            daten = json.loads(pfad.read_text(encoding="utf-8"))
+            if isinstance(daten, dict):
+                return daten
+        except Exception:
+            pass
+    return {}
+
+
+def _speichere_hashes_cache(cache: Dict[str, str]) -> None:
+    pfad = _hashes_cache_pfad()
+    tmp = pfad.with_suffix(".tmp")
+    with _LOCK:
+        tmp.write_text(json.dumps(cache), encoding="utf-8")
+        tmp.replace(pfad)
+
+
+def _bestes_original_sortkey(it: dict) -> tuple:
+    return (
+        1 if it.get("fav") else 0,
+        int(it.get("w") or 0) * int(it.get("h") or 0),
+        int(it.get("size") or 0),
+        1 if (it.get("albums") or []) else 0,
+        1 if (it.get("date") or "") else 0,
+    )
+
+
+def finde_duplikat_gruppen(items: List[dict], hashes: Dict[str, str], album_namen: Dict[str, str], modus: str = "exakt") -> List[dict]:
+    """Gruppiert doppelte oder sehr ähnliche Fotos anhand ihrer 64-Bit-dHashes."""
+    max_dist = 3 if modus == "exakt" else 7
+    num_bands = 4 if modus == "exakt" else 8
+    band_bits = 64 // num_bands
+    band_mask = (1 << band_bits) - 1
+
+    eintraege: List[Tuple[int, dict]] = []
+    for it in items:
+        if it.get("type") != "image":
+            continue
+        h_hex = hashes.get(it.get("id", ""))
+        if not h_hex or len(h_hex) != 16:
+            continue
+        try:
+            h_int = int(h_hex, 16)
+        except ValueError:
+            continue
+        # Einfarbige / leere Bilder (0x0000... oder 0xffff...) auslassen
+        if h_int == 0 or h_int == 0xFFFFFFFFFFFFFFFF:
+            continue
+        eintraege.append((h_int, it))
+
+    n = len(eintraege)
+    if n < 2:
+        return []
+
+    parent = list(range(n))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: int, b: int) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    # Band-Index für schnelle Kandidatensuche (Pigeonhole-Prinzip)
+    for band in range(num_bands):
+        shift = band * band_bits
+        buckets: Dict[int, List[int]] = {}
+        for i, (h_int, _) in enumerate(eintraege):
+            key = (h_int >> shift) & band_mask
+            buckets.setdefault(key, []).append(i)
+        for idxs in buckets.values():
+            m = len(idxs)
+            if m < 2 or m > 500:
+                continue
+            for a_pos in range(m):
+                ia = idxs[a_pos]
+                ha = eintraege[ia][0]
+                for b_pos in range(a_pos + 1, m):
+                    ib = idxs[b_pos]
+                    if (ha ^ eintraege[ib][0]).bit_count() <= max_dist:
+                        union(ia, ib)
+
+    # Gruppen einsammeln
+    komponenten: Dict[int, List[dict]] = {}
+    for i, (_, it) in enumerate(eintraege):
+        komponenten.setdefault(find(i), []).append(it)
+
+    gruppen = []
+    gid = 1
+    for mitglieder in komponenten.values():
+        if len(mitglieder) < 2:
+            continue
+        # Sehr große Cluster (z. B. 100 fast leere Dokumente) sinnvoll begrenzen
+        mitglieder.sort(key=_bestes_original_sortkey, reverse=True)
+        aufbereitet = []
+        for idx_m, m in enumerate(mitglieder[:30]):
+            kopie = dict(m)
+            kopie["album_namen"] = [album_namen.get(aid, "") for aid in (m.get("albums") or []) if aid in album_namen]
+            kopie["behalten"] = (idx_m == 0)
+            aufbereitet.append(kopie)
+        einsparung = sum(int(m.get("size") or 0) for m in aufbereitet[1:])
+        gruppen.append({
+            "gruppe_id": gid,
+            "einsparung_bytes": einsparung,
+            "items": aufbereitet,
+        })
+        gid += 1
+
+    gruppen.sort(key=lambda g: (g["einsparung_bytes"], len(g["items"])), reverse=True)
+    return gruppen
+
+
+def duplikate_status(mit_gruppen: bool = True) -> dict:
+    with _LOCK:
+        daten = {k: v for k, v in DUPLIKAT_STATUS.items() if k not in ("abbrechen", "gruppen")}
+        if mit_gruppen:
+            daten["gruppen"] = DUPLIKAT_STATUS["gruppen"]
+        return daten
+
+
+def starte_duplikat_suche(modus: str = "exakt") -> dict:
+    modus = "aehnlich" if modus == "aehnlich" else "exakt"
+    idx = lade_index()
+    if not idx:
+        raise FotosFehler("Bitte zuerst die Fotos-Mediathek einlesen.")
+
+    with _LOCK:
+        if DUPLIKAT_STATUS["laeuft"]:
+            return {"ok": True, "laeuft": True}
+        DUPLIKAT_STATUS.update({
+            "laeuft": True,
+            "fertig": False,
+            "abbrechen": False,
+            "modus": modus,
+            "phase": "Prüfe gespeicherte Bild-Fingerabdrücke…",
+            "erledigt": 0,
+            "gesamt": 0,
+            "gruppen_anzahl": 0,
+            "duplikate_anzahl": 0,
+            "einsparung_bytes": 0,
+            "fehler": "",
+            "gruppen": [],
+        })
+
+    def _worker():
+        tmp_out = _fotos_dir() / "hashes_neu.tmp.json"
+        proc = None
+        try:
+            alle = idx.get("items", [])
+            album_namen = {a["id"]: a["title"] for a in idx.get("albums", [])}
+            cache = _lade_hashes_cache()
+            bilder = [it for it in alle if it.get("type") == "image"]
+            fehlend = [it["id"] for it in bilder if it["id"] not in cache]
+
+            if fehlend:
+                with _LOCK:
+                    DUPLIKAT_STATUS["gesamt"] = len(fehlend)
+                    DUPLIKAT_STATUS["phase"] = f"Berechne Bild-Fingerabdrücke für {len(fehlend)} neue Fotos…"
+
+                helfer = _helfer_pfad()
+                proc = subprocess.Popen(
+                    [str(helfer), "hashes", "--out", str(tmp_out)],
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                    bufsize=1,
+                )
+                assert proc.stdin is not None and proc.stdout is not None
+                proc.stdin.write(json.dumps({"ids": fehlend}))
+                proc.stdin.close()
+
+                for zeile in proc.stdout:
+                    with _LOCK:
+                        if DUPLIKAT_STATUS["abbrechen"]:
+                            proc.terminate()
+                            break
+                    zeile = zeile.strip()
+                    if not zeile.startswith("{"):
+                        continue
+                    try:
+                        ev = json.loads(zeile)
+                    except json.JSONDecodeError:
+                        continue
+                    if ev.get("event") == "progress":
+                        with _LOCK:
+                            DUPLIKAT_STATUS["erledigt"] = int(ev.get("done") or 0)
+                            DUPLIKAT_STATUS["gesamt"] = int(ev.get("total") or len(fehlend))
+                    elif ev.get("event") == "done":
+                        if not ev.get("ok"):
+                            raise FotosFehler(ev.get("error") or "Hash-Berechnung fehlgeschlagen.")
+                        break
+                proc.wait(timeout=30)
+
+                with _LOCK:
+                    if DUPLIKAT_STATUS["abbrechen"]:
+                        DUPLIKAT_STATUS["phase"] = "Abgebrochen"
+                        return
+
+                if tmp_out.is_file():
+                    neu = json.loads(tmp_out.read_text(encoding="utf-8"))
+                    if isinstance(neu, dict):
+                        cache.update(neu)
+                        _speichere_hashes_cache(cache)
+                    tmp_out.unlink(missing_ok=True)
+
+            with _LOCK:
+                DUPLIKAT_STATUS["phase"] = "Vergleiche Fotos und bilde Duplikat-Gruppen…"
+
+            gruppen = finde_duplikat_gruppen(alle, cache, album_namen, modus=modus)
+            dups_sum = sum(len(g["items"]) - 1 for g in gruppen)
+            einsparung = sum(g["einsparung_bytes"] for g in gruppen)
+            with _LOCK:
+                DUPLIKAT_STATUS.update({
+                    "gruppen": gruppen,
+                    "gruppen_anzahl": len(gruppen),
+                    "duplikate_anzahl": dups_sum,
+                    "einsparung_bytes": einsparung,
+                    "phase": "Fertig",
+                })
+        except Exception as exc:
+            with _LOCK:
+                DUPLIKAT_STATUS["fehler"] = str(exc)
+                DUPLIKAT_STATUS["phase"] = "Fehler"
+        finally:
+            if proc and proc.poll() is None:
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
+            try:
+                tmp_out.unlink(missing_ok=True)
+            except OSError:
+                pass
+            with _LOCK:
+                DUPLIKAT_STATUS["laeuft"] = False
+                DUPLIKAT_STATUS["fertig"] = True
+
+    threading.Thread(target=_worker, daemon=True).start()
+    return {"ok": True, "laeuft": True}
+
+
+def abbrechen_duplikat_suche() -> dict:
+    with _LOCK:
+        DUPLIKAT_STATUS["abbrechen"] = True
     return {"ok": True}

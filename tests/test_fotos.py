@@ -192,6 +192,40 @@ class TestFotosBackend(unittest.TestCase):
             server.shutdown()
             server.server_close()
 
+    def test_album_pruefen_und_duplikat_schutz(self):
+        info = fotos.pruefe_album_mitgliedschaft(["img-1", "scr-1"], "alb-1")
+        self.assertEqual(info["gesamt"], 2)
+        self.assertEqual(info["bereits_vorhanden"], 1)
+        self.assertEqual(info["neu"], 1)
+
+        # Wenn alle bereits im Album sind, wird kein Helfer-Aufruf nötig
+        res = fotos.zu_album_hinzufuegen(["img-1", "vid-1"], album_id="alb-1")
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["hinzugefuegt"], 0)
+        self.assertEqual(res["bereits_vorhanden"], 2)
+
+    def test_duplikat_gruppierung(self):
+        items = [
+            {"id": "orig", "type": "image", "w": 4032, "h": 3024, "size": 4_000_000, "fav": True, "albums": ["alb-1"], "date": "2025-07-15"},
+            {"id": "wa_copy", "type": "image", "w": 1600, "h": 1200, "size": 300_000, "fav": False, "albums": [], "date": "2025-07-15"},
+            {"id": "other", "type": "image", "w": 4032, "h": 3024, "size": 3_500_000, "fav": False, "albums": [], "date": "2025-07-16"},
+        ]
+        # Hamming-Distanz zwischen orig und wa_copy = 1 Bit; other komplett verschieden
+        hashes = {
+            "orig": "a1b2c3d4e5f60718",
+            "wa_copy": "a1b2c3d4e5f60719",
+            "other": "0f0f0f0f55aa55aa",
+        }
+        gruppen = fotos.finde_duplikat_gruppen(items, hashes, {"alb-1": "Urlaub"}, modus="exakt")
+        self.assertEqual(len(gruppen), 1)
+        self.assertEqual(len(gruppen[0]["items"]), 2)
+        # Bestes Original wird automatisch zum Behalten markiert
+        self.assertEqual(gruppen[0]["items"][0]["id"], "orig")
+        self.assertTrue(gruppen[0]["items"][0]["behalten"])
+        self.assertEqual(gruppen[0]["items"][1]["id"], "wa_copy")
+        self.assertFalse(gruppen[0]["items"][1]["behalten"])
+        self.assertEqual(gruppen[0]["einsparung_bytes"], 300_000)
+
     def test_html_ids_match_js(self):
         html = (Path(config.BASE_DIR) / "templates" / "index.html").read_text(encoding="utf-8")
         defined_ids = set(re.findall(r'id="([^"]+)"', html))

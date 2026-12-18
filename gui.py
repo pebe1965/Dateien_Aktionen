@@ -342,6 +342,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(fotos.status()).encode("utf-8"))
             return
 
+        if url.path == "/api/fotos/duplikate/status":
+            query = parse_qs(url.query)
+            mit_gruppen = query.get("gruppen", ["1"])[0] != "0"
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(fotos.duplikate_status(mit_gruppen=mit_gruppen)).encode("utf-8"))
+            return
+
         if url.path == "/api/fotos/thumb":
             query = parse_qs(url.query)
             asset_id = query.get("id", [""])[0]
@@ -531,6 +540,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         album_id=(params or {}).get("album_id", ""),
                         neuer_name=(params or {}).get("neuer_name", ""),
                     )
+                elif aktion == "album_pruefen":
+                    antwort = fotos.pruefe_album_mitgliedschaft(
+                        (params or {}).get("ids") or [],
+                        album_id=(params or {}).get("album_id", ""),
+                    )
                 elif aktion == "favorit":
                     antwort = fotos.setze_favorit(
                         (params or {}).get("ids") or [],
@@ -555,6 +569,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     )
                 elif aktion == "export_abbrechen":
                     antwort = fotos.abbrechen_export()
+                elif aktion == "duplikate/starten":
+                    antwort = fotos.starte_duplikat_suche(modus=(params or {}).get("modus", "exakt"))
+                elif aktion == "duplikate/abbrechen":
+                    antwort = fotos.abbrechen_duplikat_suche()
                 elif aktion == "oeffnen":
                     antwort = fotos.oeffne_fotos_app()
                 elif aktion == "freigaben":
@@ -1507,6 +1525,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         album_id=(params or {}).get("album_id", ""),
                         neuer_name=(params or {}).get("neuer_name", ""),
                     )
+                elif aktion == "album_pruefen":
+                    antwort = fotos.pruefe_album_mitgliedschaft(
+                        (params or {}).get("ids") or [],
+                        album_id=(params or {}).get("album_id", ""),
+                    )
                 elif aktion == "favorit":
                     antwort = fotos.setze_favorit(
                         (params or {}).get("ids") or [],
@@ -1531,6 +1554,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     )
                 elif aktion == "export_abbrechen":
                     antwort = fotos.abbrechen_export()
+                elif aktion == "duplikate/starten":
+                    antwort = fotos.starte_duplikat_suche(modus=(params or {}).get("modus", "exakt"))
+                elif aktion == "duplikate/abbrechen":
+                    antwort = fotos.abbrechen_duplikat_suche()
                 elif aktion == "oeffnen":
                     antwort = fotos.oeffne_fotos_app()
                 elif aktion == "freigaben":

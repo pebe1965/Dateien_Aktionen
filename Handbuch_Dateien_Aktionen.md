@@ -686,10 +686,17 @@ Originale, die nur in iCloud liegen, lädt das Programm beim Kopieren automatisc
 
 ### Alben anlegen, Favoriten setzen und sicher löschen
 
-- **In Album:** Legt ausgewählte Treffer in ein bestehendes Album oder erstellt direkt ein neues Album in Apple Fotos. Jede Bildkarte zeigt darunter direkt an, ob das Foto bereits in einem Album liegt oder noch keinem Album zugeordnet ist.
+- **In Album:** Legt ausgewählte Treffer in ein bestehendes Album oder erstellt direkt ein neues Album in Apple Fotos. Jede Bildkarte zeigt darunter direkt an, ob das Foto bereits in einem Album liegt oder noch keinem Album zugeordnet ist. Beim Auswählen eines bestehenden Albums prüft das Programm sofort, welche Fotos bereits enthalten sind, und fügt nur die neuen hinzu.
 - **Ort ändern:** Korrigiert oder ergänzt die GPS-Koordinaten für einzelne oder mehrere ausgewählte Fotos (z. B. wenn ein Handy ohne GPS-Empfang einen falschen Ort gespeichert hat) oder entfernt falsche Ortsangaben.
 - **Favorit:** Markiert alle ausgewählten Fotos mit einem Herz.
 - **Löschen:** Verschiebt ausgewählte Fotos und Videos in **Zuletzt gelöscht** (30 Tage wiederherstellbar). macOS bittet dabei immer noch einmal um Bestätigung. Bei aktivem iCloud-Fotos verschwinden die gelöschten Bilder danach automatisch auch vom iPhone.
+
+### Doppelte Fotos in der Mediathek finden
+
+1. Klicke im Bereich **Fotos (Mediathek)** oben rechts auf **Duplikate finden**.
+2. Wähle die gewünschte Genauigkeit (**Exakte Duplikate & komprimierte Kopien** oder **Auch sehr ähnliche Fotos & Serienbilder**) und klicke auf **Duplikate suchen**.
+3. Das Programm vergleicht alle Fotos anhand visueller Bild-Fingerabdrücke (die lokal zwischengespeichert werden, sodass spätere Prüfungen nur wenige Sekunden dauern) und schlägt in jeder Gruppe automatisch das beste Original zum Behalten vor.
+4. Markiere einzelne Kopien per Klick oder nutze **Alle Duplikat-Vorschläge markieren** und verschiebe sie über **Markierte sicher löschen** in **Zuletzt gelöscht**.
 
 ## 14. Protokoll & Rückgängig
 

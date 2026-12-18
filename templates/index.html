@@ -1116,6 +1116,9 @@
                     <button onclick="fotosStarteScan()" id="btn-fotos-scan" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition shadow-xs flex items-center gap-1.5">
                         🔄 Mediathek einlesen
                     </button>
+                    <button onclick="fotosToggleDuplikate()" id="btn-fotos-dups-toggle" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-semibold transition shadow-xs flex items-center gap-1.5">
+                        👯 Duplikate finden
+                    </button>
                     <button onclick="fotosOeffneApp()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">
                         🖼️ Fotos.app öffnen
                     </button>
@@ -1212,7 +1215,71 @@
                     </button>
                 </div>
 
+                <!-- Duplikate-Bereich (auf Klick auf „Duplikate finden“ sichtbar) -->
+                <div id="fotos-dups-panel" class="hidden space-y-4">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-200 space-y-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                                    👯 Doppelte &amp; sehr ähnliche Fotos in deiner Mediathek
+                                </h4>
+                                <p class="text-xs text-slate-500 mt-0.5">
+                                    Vergleicht alle Fotos über visuelle Bild-Fingerabdrücke — erkennt auch WhatsApp-Kopien oder neu gespeicherte Bilder in anderem Format. Das beste Original wird automatisch zum Behalten vorgeschlagen.
+                                </p>
+                            </div>
+                            <button onclick="fotosToggleDuplikate(false)" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold whitespace-nowrap self-start md:self-auto">
+                                ← Zurück zur Galerie
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-end gap-3 pt-2 border-t border-slate-100">
+                            <div class="min-w-[260px] flex-1">
+                                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Genauigkeit</label>
+                                <select id="fotos-dups-modus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                                    <option value="exakt">Exakte Duplikate &amp; komprimierte Kopien (empfohlen)</option>
+                                    <option value="aehnlich">Auch sehr ähnliche Fotos &amp; Serienbilder</option>
+                                </select>
+                            </div>
+                            <button onclick="fotosStarteDuplikate()" id="btn-fotos-dups-start" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-semibold transition shadow-xs">
+                                🔍 Duplikate suchen
+                            </button>
+                        </div>
+
+                        <!-- Fortschritt -->
+                        <div id="fotos-dups-progress-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-2">
+                            <div class="flex items-center justify-between gap-2 text-xs font-semibold text-amber-900">
+                                <span id="fotos-dups-phase">Berechne Bild-Fingerabdrücke…</span>
+                                <button onclick="fotosDupsAbbrechen()" class="px-2.5 py-1 bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs">Abbrechen</button>
+                            </div>
+                            <div class="w-full h-2 bg-amber-100 rounded-full overflow-hidden">
+                                <div id="fotos-dups-bar" class="h-full bg-amber-500 transition-all duration-300" style="width:0%"></div>
+                            </div>
+                            <p class="text-[11px] text-amber-800">Hinweis: Die Fingerabdrücke werden lokal zwischengespeichert — jede spätere Prüfung dauert nur wenige Sekunden.</p>
+                        </div>
+                    </div>
+
+                    <!-- Aktionsleiste für Duplikate -->
+                    <div id="fotos-dups-bar-wrap" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200 sticky top-[76px] z-30 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                            <span id="fotos-dups-summary" class="font-bold text-slate-800 text-sm">0 Gruppen</span>
+                            <span id="fotos-dups-sel-info" class="hidden px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 font-semibold">0 zum Löschen markiert</span>
+                            <button onclick="fotosDupsWaehleVorschlaege()" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-lg font-semibold">☑ Alle Duplikat-Vorschläge markieren</button>
+                            <button onclick="fotosDupsAuswahlLeeren()" id="btn-fotos-dups-desel" disabled class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 rounded-lg font-medium">✕ Alle demarkieren</button>
+                        </div>
+                        <button onclick="fotosDupsLoescheAuswahl()" id="btn-fotos-dups-delete" disabled class="px-4 py-2 bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white rounded-xl text-xs font-semibold transition">
+                            🗑️ Markierte sicher löschen
+                        </button>
+                    </div>
+
+                    <!-- Gruppen-Liste -->
+                    <div id="fotos-dups-liste" class="space-y-4"></div>
+                    <div id="fotos-dups-mehr-wrap" class="hidden text-center">
+                        <button onclick="fotosDupsZeigeMehr()" class="px-5 py-2.5 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700">Weitere Gruppen anzeigen…</button>
+                    </div>
+                </div>
+
                 <!-- Kombinierbare Profi-Filter -->
+                <div id="fotos-galerie-wrap" class="space-y-5">
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                         <!-- Typ -->
@@ -1328,7 +1395,7 @@
                         <span id="fotos-auswahl-info" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 font-semibold hidden">0 ausgewählt</span>
                         <button onclick="fotosWaehleSeite()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">Seite wählen</button>
                         <button onclick="fotosWaehleAlleTreffer()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">Alle Treffer wählen</button>
-                        <button onclick="fotosAuswahlLeeren()" id="btn-fotos-deselect" class="hidden px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg font-medium">Auswahl aufheben</button>
+                        <button onclick="fotosAuswahlLeeren()" id="btn-fotos-deselect" disabled class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-transparent text-amber-900 border border-amber-200 rounded-lg font-semibold transition" title="Alle markierten Fotos wieder abwählen (Esc)">✕ Alle demarkieren</button>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="fotosOeffneExportModal()" id="btn-fotos-export" disabled class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
@@ -1357,6 +1424,7 @@
                     <button onclick="fotosAbfragen(fotosSeite - 1)" id="btn-fotos-prev" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 rounded-lg font-semibold">← Vorherige</button>
                     <span id="fotos-pager-info" class="text-slate-600 font-medium">Seite 1 von 1</span>
                     <button onclick="fotosAbfragen(fotosSeite + 1)" id="btn-fotos-next" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 rounded-lg font-semibold">Nächste →</button>
+                </div>
                 </div>
             </div>
         </div>
@@ -1429,19 +1497,20 @@
                 <p class="text-xs text-slate-600" id="fotos-album-summary"></p>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Neues Album anlegen</label>
-                    <input type="text" id="fotos-album-neu" placeholder="z. B. Gardasee 2025" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="text" id="fotos-album-neu" oninput="fotosPruefeAlbumAuswahl()" placeholder="z. B. Gardasee 2025" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
                 <div class="text-center text-[11px] text-slate-400 font-semibold">— ODER bestehendes Album wählen —</div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Bestehendes Album</label>
-                    <select id="fotos-album-wahl" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                    <select id="fotos-album-wahl" onchange="fotosPruefeAlbumAuswahl()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                         <option value="">— Album auswählen —</option>
                     </select>
                 </div>
+                <div id="fotos-album-check" class="hidden p-3 rounded-xl text-xs border"></div>
             </div>
             <div class="p-4 px-6 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
                 <button onclick="fotosSchliesseAlbumModal()" class="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700">Abbrechen</button>
-                <button onclick="fotosSpeichereAlbum()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs">📚 Zu Album hinzufügen</button>
+                <button onclick="fotosSpeichereAlbum()" id="btn-fotos-album-save" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-xl text-xs font-semibold shadow-xs">📚 Zu Album hinzufügen</button>
             </div>
         </div>
     </div>
@@ -5926,15 +5995,27 @@
             if (n > 0) {
                 info.textContent = n.toLocaleString('de-DE') + ' ausgewählt';
                 info.classList.remove('hidden');
-                btnDesel.classList.remove('hidden');
+                btnDesel.disabled = false;
+                btnDesel.textContent = '✕ Alle demarkieren (' + n.toLocaleString('de-DE') + ')';
             } else {
                 info.classList.add('hidden');
-                btnDesel.classList.add('hidden');
+                btnDesel.disabled = true;
+                btnDesel.textContent = '✕ Alle demarkieren';
             }
             ['btn-fotos-export', 'btn-fotos-album', 'btn-fotos-ort', 'btn-fotos-fav', 'btn-fotos-delete'].forEach(id => {
                 document.getElementById(id).disabled = n === 0;
             });
         }
+
+        document.addEventListener('keydown', ev => {
+            if (ev.key === 'Escape' && currentActiveTab === 'fotos' && fotosAuswahl.size > 0) {
+                const offenesModal = ['fotos-export-modal', 'fotos-album-modal', 'fotos-ort-modal', 'fotos-preview-modal']
+                    .some(id => !document.getElementById(id).classList.contains('hidden'));
+                if (!offenesModal) {
+                    fotosAuswahlLeeren();
+                }
+            }
+        });
 
         async function fotosLoescheAuswahl() {
             const ids = Array.from(fotosAuswahl);
@@ -6086,11 +6167,57 @@
                 fotosAlbenListe.map(a =>
                     '<option value="' + escHtml(a.id) + '">' + escHtml(a.title) + ' (' + (a.count || 0) + ')</option>'
                 ).join('');
+            const chk = document.getElementById('fotos-album-check');
+            chk.classList.add('hidden');
+            chk.innerHTML = '';
+            const saveBtn = document.getElementById('btn-fotos-album-save');
+            saveBtn.disabled = false;
+            saveBtn.textContent = '📚 Zu Album hinzufügen';
             document.getElementById('fotos-album-modal').classList.remove('hidden');
         }
 
         function fotosSchliesseAlbumModal() {
             document.getElementById('fotos-album-modal').classList.add('hidden');
+        }
+
+        async function fotosPruefeAlbumAuswahl() {
+            const neuerName = document.getElementById('fotos-album-neu').value.trim();
+            const albumId = document.getElementById('fotos-album-wahl').value;
+            const chk = document.getElementById('fotos-album-check');
+            const saveBtn = document.getElementById('btn-fotos-album-save');
+
+            if (neuerName || !albumId) {
+                chk.classList.add('hidden');
+                chk.innerHTML = '';
+                saveBtn.disabled = false;
+                saveBtn.textContent = neuerName ? '📚 Neues Album anlegen' : '📚 Zu Album hinzufügen';
+                return;
+            }
+            try {
+                const res = await fetch('/api/fotos/album_pruefen', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ ids: Array.from(fotosAuswahl), album_id: albumId })
+                });
+                const info = await res.json();
+                if (!info.ok) return;
+                if (info.bereits_vorhanden > 0 && info.neu === 0) {
+                    chk.className = 'p-3 rounded-xl text-xs border bg-emerald-50 border-emerald-200 text-emerald-900';
+                    chk.textContent = '✓ Alle ' + info.gesamt + ' ausgewählten Medien sind bereits im Album „' + info.album_titel + '“ enthalten.';
+                    saveBtn.disabled = true;
+                    saveBtn.textContent = '✓ Alle bereits im Album';
+                } else if (info.bereits_vorhanden > 0) {
+                    chk.className = 'p-3 rounded-xl text-xs border bg-amber-50 border-amber-200 text-amber-900';
+                    chk.textContent = 'ℹ️ ' + info.bereits_vorhanden + ' von ' + info.gesamt + ' Medien sind bereits im Album „' + info.album_titel + '“. Es werden nur die ' + info.neu + ' neuen hinzugefügt.';
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = '📚 ' + info.neu + ' neue hinzufügen';
+                } else {
+                    chk.className = 'p-3 rounded-xl text-xs border bg-indigo-50 border-indigo-200 text-indigo-900';
+                    chk.textContent = '✓ Keines der ' + info.gesamt + ' ausgewählten Medien ist bisher im Album „' + info.album_titel + '“.';
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = '📚 ' + info.neu + ' hinzufügen';
+                }
+            } catch (e) {}
         }
 
         async function fotosSpeichereAlbum() {
@@ -6114,7 +6241,14 @@
                     return;
                 }
                 fotosSchliesseAlbumModal();
-                alert('✓ ' + data.hinzugefuegt + ' Medien zum Album „' + data.album_titel + '“ hinzugefügt.');
+                const schon = Number(data.bereits_vorhanden || 0);
+                if (data.hinzugefuegt === 0 && schon > 0) {
+                    alert('✓ Alle ' + schon + ' ausgewählten Medien waren bereits im Album „' + data.album_titel + '“.');
+                } else if (schon > 0) {
+                    alert('✓ ' + data.hinzugefuegt + ' neue Medien zum Album „' + data.album_titel + '“ hinzugefügt (' + schon + ' waren bereits enthalten).');
+                } else {
+                    alert('✓ ' + data.hinzugefuegt + ' Medien zum Album „' + data.album_titel + '“ hinzugefügt.');
+                }
                 await fotosAbfragen(fotosSeite);
             } catch (e) {
                 alert('Fehler: ' + e.message);
@@ -6240,6 +6374,237 @@
 
         async function fotosExportAbbrechen() {
             await fetch('/api/fotos/export_abbrechen', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+        }
+
+        // --- Duplikate in Apple Fotos ---
+        let fotosDupsGruppen = [];
+        let fotosDupsAuswahl = new Set();
+        let fotosDupsLimit = 30;
+        let fotosDupsTimer = null;
+
+        function fotosToggleDuplikate(oeffnen = null) {
+            const panel = document.getElementById('fotos-dups-panel');
+            const gal = document.getElementById('fotos-galerie-wrap');
+            const sollOeffnen = (oeffnen === null) ? panel.classList.contains('hidden') : !!oeffnen;
+            if (sollOeffnen) {
+                panel.classList.remove('hidden');
+                gal.classList.add('hidden');
+                fotosLadeDuplikatStatus();
+            } else {
+                panel.classList.add('hidden');
+                gal.classList.remove('hidden');
+            }
+        }
+
+        async function fotosLadeDuplikatStatus() {
+            try {
+                const res = await fetch('/api/fotos/duplikate/status');
+                const st = await res.json();
+                if (st.laeuft) {
+                    fotosZeigeDupsFortschritt(st);
+                    fotosStarteDupsPolling();
+                } else {
+                    document.getElementById('fotos-dups-progress-box').classList.add('hidden');
+                    document.getElementById('btn-fotos-dups-start').disabled = false;
+                    if (st.fertig) {
+                        fotosDupsGruppen = st.gruppen || [];
+                        fotosDupsLimit = 30;
+                        fotosRenderDuplikate(st);
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function fotosZeigeDupsFortschritt(st) {
+            document.getElementById('fotos-dups-progress-box').classList.remove('hidden');
+            document.getElementById('btn-fotos-dups-start').disabled = true;
+            const ges = Number(st.gesamt) || 0;
+            const erl = Number(st.erledigt) || 0;
+            const pct = ges > 0 ? Math.min(100, Math.round((erl / ges) * 100)) : 15;
+            document.getElementById('fotos-dups-bar').style.width = pct + '%';
+            document.getElementById('fotos-dups-phase').textContent =
+                (st.phase || 'Suche Duplikate…') + (ges > 0 ? (' (' + erl + ' / ' + ges + ')') : '');
+        }
+
+        async function fotosStarteDuplikate() {
+            const modus = document.getElementById('fotos-dups-modus').value;
+            fotosDupsAuswahl.clear();
+            try {
+                const res = await fetch('/api/fotos/duplikate/starten', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ modus })
+                });
+                const data = await res.json();
+                if (!res.ok || data.error) {
+                    alert(data.error || 'Duplikat-Suche konnte nicht gestartet werden.');
+                    return;
+                }
+                fotosZeigeDupsFortschritt({ phase: 'Starte Duplikat-Suche…', erledigt: 0, gesamt: 0 });
+                fotosStarteDupsPolling();
+            } catch (e) {
+                alert('Fehler: ' + e.message);
+            }
+        }
+
+        function fotosStarteDupsPolling() {
+            if (fotosDupsTimer) clearInterval(fotosDupsTimer);
+            fotosDupsTimer = setInterval(async () => {
+                try {
+                    const res = await fetch('/api/fotos/duplikate/status?gruppen=0');
+                    const st = await res.json();
+                    if (st.laeuft) {
+                        fotosZeigeDupsFortschritt(st);
+                    } else {
+                        clearInterval(fotosDupsTimer);
+                        fotosDupsTimer = null;
+                        document.getElementById('fotos-dups-progress-box').classList.add('hidden');
+                        document.getElementById('btn-fotos-dups-start').disabled = false;
+                        if (st.fehler) {
+                            alert(st.fehler);
+                        }
+                        await fotosLadeDuplikatStatus();
+                    }
+                } catch (e) {
+                    clearInterval(fotosDupsTimer);
+                    fotosDupsTimer = null;
+                    document.getElementById('btn-fotos-dups-start').disabled = false;
+                }
+            }, 900);
+        }
+
+        async function fotosDupsAbbrechen() {
+            await fetch('/api/fotos/duplikate/abbrechen', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+        }
+
+        function fotosRenderDuplikate(st) {
+            const bar = document.getElementById('fotos-dups-bar-wrap');
+            const liste = document.getElementById('fotos-dups-liste');
+            const mehrWrap = document.getElementById('fotos-dups-mehr-wrap');
+            const gruppen = fotosDupsGruppen || [];
+
+            if (!gruppen.length) {
+                bar.classList.add('hidden');
+                mehrWrap.classList.add('hidden');
+                liste.innerHTML = '<div class="text-center py-12 bg-white rounded-2xl border border-slate-200 text-sm text-slate-500">🎉 Keine doppelten Fotos in dieser Einstellung gefunden.</div>';
+                return;
+            }
+
+            bar.classList.remove('hidden');
+            const dupsSum = st ? (st.duplikate_anzahl || 0) : gruppen.reduce((acc, g) => acc + Math.max(0, g.items.length - 1), 0);
+            const sparSum = st ? (st.einsparung_bytes || 0) : gruppen.reduce((acc, g) => acc + (g.einsparung_bytes || 0), 0);
+            document.getElementById('fotos-dups-summary').textContent =
+                gruppen.length.toLocaleString('de-DE') + ' Gruppen · ' + dupsSum.toLocaleString('de-DE') + ' Duplikate · ' + fotosFormatBytes(sparSum) + ' einsparbar';
+
+            const sichtbar = gruppen.slice(0, fotosDupsLimit);
+            liste.innerHTML = sichtbar.map((g, gIdx) => {
+                const karten = g.items.map(it => {
+                    const sel = fotosDupsAuswahl.has(it.id);
+                    const thumbUrl = '/api/fotos/thumb?id=' + encodeURIComponent(it.id) + '&px=360';
+                    const alben = it.album_namen || [];
+                    const albumHtml = alben.length
+                        ? '<span class="inline-block px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] truncate max-w-full" title="' + escHtml(alben.join(', ')) + '">📚 ' + escHtml(alben[0]) + '</span>'
+                        : '<span class="inline-block px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px]">⚠ Kein Album</span>';
+                    const statusBadge = it.behalten
+                        ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">★ Original</span>'
+                        : '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">Duplikat</span>';
+                    return '<div onclick="fotosDupsKlick(\'' + escHtml(it.id).replace(/'/g, '&#39;') + '\')" ' +
+                        'class="group relative bg-white rounded-xl overflow-hidden border-2 transition cursor-pointer select-none ' +
+                        (sel ? 'border-rose-600 ring-2 ring-rose-200' : (it.behalten ? 'border-emerald-300' : 'border-slate-200 hover:border-slate-300')) + '">' +
+                        '<div class="aspect-square bg-slate-100 relative overflow-hidden">' +
+                            '<img src="' + thumbUrl + '" loading="lazy" alt="' + escHtml(it.filename) + '" class="w-full h-full object-cover">' +
+                            '<div class="absolute top-2 left-2">' +
+                                '<span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold shadow ' +
+                                (sel ? 'bg-rose-600 text-white' : 'bg-white/90 text-slate-400 border border-slate-300') + '">' + (sel ? '✓' : '') + '</span>' +
+                            '</div>' +
+                            '<div class="absolute bottom-1.5 left-1.5 right-1.5 flex flex-wrap gap-1">' + statusBadge + (it.fav ? '<span class="px-1.5 py-0.5 rounded bg-rose-500 text-white text-[10px]">★</span>' : '') + '</div>' +
+                        '</div>' +
+                        '<div class="p-2 text-[11px] leading-tight space-y-0.5">' +
+                            '<div class="font-semibold text-slate-700 truncate" title="' + escHtml(it.filename) + '">' + escHtml(it.filename) + '</div>' +
+                            '<div class="text-slate-500 flex justify-between gap-1"><span>' + (it.w || 0) + '×' + (it.h || 0) + '</span><span class="font-semibold">' + escHtml(fotosFormatBytes(it.size)) + '</span></div>' +
+                            '<div class="text-slate-400">' + escHtml((it.date || 'Ohne Datum').slice(0, 10)) + '</div>' +
+                            '<div class="pt-0.5">' + albumHtml + '</div>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+
+                return '<div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">' +
+                    '<div class="flex items-center justify-between text-xs">' +
+                        '<span class="font-bold text-slate-700">Gruppe ' + (gIdx + 1) + ' · ' + g.items.length + ' Fotos</span>' +
+                        '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-semibold">' + escHtml(fotosFormatBytes(g.einsparung_bytes)) + ' einsparbar</span>' +
+                    '</div>' +
+                    '<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">' + karten + '</div>' +
+                '</div>';
+            }).join('');
+
+            mehrWrap.classList.toggle('hidden', gruppen.length <= fotosDupsLimit);
+            fotosDupsAktualisiereUI();
+        }
+
+        function fotosDupsZeigeMehr() {
+            fotosDupsLimit += 30;
+            fotosRenderDuplikate(null);
+        }
+
+        function fotosDupsKlick(id) {
+            if (fotosDupsAuswahl.has(id)) fotosDupsAuswahl.delete(id);
+            else fotosDupsAuswahl.add(id);
+            fotosRenderDuplikate(null);
+        }
+
+        function fotosDupsWaehleVorschlaege() {
+            fotosDupsGruppen.forEach(g => {
+                g.items.forEach(it => {
+                    if (!it.behalten) fotosDupsAuswahl.add(it.id);
+                });
+            });
+            fotosRenderDuplikate(null);
+        }
+
+        function fotosDupsAuswahlLeeren() {
+            fotosDupsAuswahl.clear();
+            fotosRenderDuplikate(null);
+        }
+
+        function fotosDupsAktualisiereUI() {
+            const n = fotosDupsAuswahl.size;
+            const info = document.getElementById('fotos-dups-sel-info');
+            if (n > 0) {
+                info.textContent = n.toLocaleString('de-DE') + ' zum Löschen markiert';
+                info.classList.remove('hidden');
+            } else {
+                info.classList.add('hidden');
+            }
+            document.getElementById('btn-fotos-dups-desel').disabled = n === 0;
+            document.getElementById('btn-fotos-dups-delete').disabled = n === 0;
+        }
+
+        async function fotosDupsLoescheAuswahl() {
+            const ids = Array.from(fotosDupsAuswahl);
+            if (!ids.length) return;
+            if (!confirm(ids.length + ' markierte Duplikate in „Zuletzt gelöscht“ verschieben?\n\nSie bleiben dort 30 Tage wiederherstellbar und werden über iCloud auch vom iPhone entfernt.')) {
+                return;
+            }
+            showLoading('Lösche ' + ids.length + ' Duplikate in Apple Fotos…', 'Bitte ggf. den macOS-Dialog bestätigen.');
+            try {
+                const res = await fetch('/api/fotos/loeschen', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ ids })
+                });
+                const data = await res.json();
+                if (!res.ok || data.error) {
+                    alert(data.error || 'Löschen fehlgeschlagen.');
+                    return;
+                }
+                fotosDupsAuswahl.clear();
+                alert('✓ ' + data.geloescht + ' Duplikate wurden in „Zuletzt gelöscht“ verschoben.');
+                await fotosLadeDuplikatStatus();
+            } catch (e) {
+                alert('Fehler: ' + e.message);
+            } finally {
+                hideLoading();
+            }
         }
 
         // --- Großvorschau ---

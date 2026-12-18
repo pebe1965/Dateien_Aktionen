@@ -563,6 +563,110 @@ static int cmdSetLocation(void) {
     return 0;
 }
 
+static uint64_t computeDHashFromCGImage(CGImageRef cgImg) {
+    const size_t w = 9, h = 8;
+    uint8_t pixels[9 * 8];
+    memset(pixels, 0, sizeof(pixels));
+    CGColorSpaceRef cs = CGColorSpaceCreateDeviceGray();
+    CGContextRef ctx = CGBitmapContextCreate(pixels, w, h, 8, w, cs, (CGBitmapInfo)kCGImageAlphaNone);
+    CGColorSpaceRelease(cs);
+    if (!ctx) return 0;
+    CGContextSetInterpolationQuality(ctx, kCGInterpolationLow);
+    CGContextDrawImage(ctx, CGRectMake(0, 0, w, h), cgImg);
+    CGContextRelease(ctx);
+
+    uint64_t hash = 0;
+    int bit = 0;
+    for (size_t y = 0; y < h; y++) {
+        for (size_t x = 0; x < w - 1; x++) {
+            if (pixels[y * w + x] > pixels[y * w + x + 1]) {
+                hash |= (1ULL << bit);
+            }
+            bit++;
+        }
+    }
+    return hash;
+}
+
+static int cmdHashes(NSString *outPath) {
+    PHAuthorizationStatus st = ensureAuthorized(YES);
+    if (st != PHAuthorizationStatusAuthorized && st != PHAuthorizationStatusLimited) {
+        printJSON(@{@"ok": @NO, @"error": @"Keine Berechtigung für Fotos"});
+        return 1;
+    }
+    NSDictionary *req = readStdinJSON();
+    NSArray *ids = req[@"ids"];
+    if (![ids isKindOfClass:[NSArray class]] || ids.count == 0) {
+        printJSON(@{@"event": @"done", @"ok": @YES, @"hashes": @{}});
+        return 0;
+    }
+
+    PHFetchResult<PHAsset *> *fetched = [PHAsset fetchAssetsWithLocalIdentifiers:ids options:nil];
+    PHImageRequestOptions *fastOpts = [[PHImageRequestOptions alloc] init];
+    fastOpts.synchronous = YES;
+    fastOpts.networkAccessAllowed = NO;
+    fastOpts.deliveryMode = PHImageRequestOptionsDeliveryModeFastFormat;
+    fastOpts.resizeMode = PHImageRequestOptionsResizeModeFast;
+
+    PHImageRequestOptions *netOpts = [[PHImageRequestOptions alloc] init];
+    netOpts.synchronous = YES;
+    netOpts.networkAccessAllowed = YES;
+    netOpts.deliveryMode = PHImageRequestOptionsDeliveryModeFastFormat;
+    netOpts.resizeMode = PHImageRequestOptionsResizeModeFast;
+
+    CGSize thumbSize = CGSizeMake(64, 64);
+    NSMutableDictionary<NSString *, NSString *> *hashes = [NSMutableDictionary dictionaryWithCapacity:fetched.count];
+    NSUInteger total = fetched.count;
+
+    [fetched enumerateObjectsUsingBlock:^(PHAsset *asset, NSUInteger idx, BOOL *stop) {
+        @autoreleasepool {
+            if (asset.mediaType != PHAssetMediaTypeImage) return;
+            __block uint64_t hVal = 0;
+            __block BOOL gotImg = NO;
+
+            void (^handleImg)(NSImage * _Nullable, NSDictionary * _Nullable) = ^(NSImage * _Nullable image, NSDictionary * _Nullable info) {
+                if (!image) return;
+                CGImageRef cgImg = [image CGImageForProposedRect:NULL context:nil hints:nil];
+                if (!cgImg) return;
+                hVal = computeDHashFromCGImage(cgImg);
+                gotImg = YES;
+            };
+
+            [[PHImageManager defaultManager] requestImageForAsset:asset
+                                                       targetSize:thumbSize
+                                                      contentMode:PHImageContentModeAspectFill
+                                                          options:fastOpts
+                                                    resultHandler:handleImg];
+            if (!gotImg) {
+                [[PHImageManager defaultManager] requestImageForAsset:asset
+                                                           targetSize:thumbSize
+                                                          contentMode:PHImageContentModeAspectFill
+                                                              options:netOpts
+                                                        resultHandler:handleImg];
+            }
+            if (gotImg) {
+                hashes[asset.localIdentifier] = [NSString stringWithFormat:@"%016llx", hVal];
+            }
+            if (((idx + 1) % 80 == 0) || (idx + 1 == total)) {
+                printJSON(@{@"event": @"progress", @"done": @(idx + 1), @"total": @(total)});
+            }
+        }
+    }];
+
+    if (outPath.length > 0) {
+        NSError *err = nil;
+        NSData *data = [NSJSONSerialization dataWithJSONObject:hashes options:0 error:&err];
+        if (!data || ![data writeToFile:outPath options:NSDataWritingAtomic error:&err]) {
+            printJSON(@{@"event": @"done", @"ok": @NO, @"error": err ? err.localizedDescription : @"Konnte Hashes nicht schreiben"});
+            return 1;
+        }
+        printJSON(@{@"event": @"done", @"ok": @YES, @"count": @(hashes.count), @"out": outPath});
+    } else {
+        printJSON(@{@"event": @"done", @"ok": @YES, @"count": @(hashes.count), @"hashes": hashes});
+    }
+    return 0;
+}
+
 static void applyAssetDates(NSString *path, PHAsset *asset) {
     if (!asset.creationDate) return;
     [[NSFileManager defaultManager] setAttributes:@{
@@ -792,6 +896,12 @@ int main(int argc, const char * argv[]) {
             return cmdFavorite();
         } else if ([cmd isEqualToString:@"set_location"]) {
             return cmdSetLocation();
+        } else if ([cmd isEqualToString:@"hashes"]) {
+            NSString *outPath = @"";
+            if (argc >= 4 && strcmp(argv[2], "--out") == 0) {
+                outPath = [NSString stringWithUTF8String:argv[3]];
+            }
+            return cmdHashes(outPath);
         } else if ([cmd isEqualToString:@"export"]) {
             return cmdExport();
         }
