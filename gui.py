@@ -536,6 +536,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         (params or {}).get("ids") or [],
                         wert=bool((params or {}).get("wert", True)),
                     )
+                elif aktion == "ort_setzen":
+                    antwort = fotos.setze_ort(
+                        (params or {}).get("ids") or [],
+                        ort_name=(params or {}).get("ort_name", ""),
+                        lat=(params or {}).get("lat"),
+                        lon=(params or {}).get("lon"),
+                        entfernen=bool((params or {}).get("entfernen", False)),
+                    )
                 elif aktion == "export":
                     antwort = fotos.starte_export(
                         (params or {}).get("ids") or [],
@@ -1503,6 +1511,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     antwort = fotos.setze_favorit(
                         (params or {}).get("ids") or [],
                         wert=bool((params or {}).get("wert", True)),
+                    )
+                elif aktion == "ort_setzen":
+                    antwort = fotos.setze_ort(
+                        (params or {}).get("ids") or [],
+                        ort_name=(params or {}).get("ort_name", ""),
+                        lat=(params or {}).get("lat"),
+                        lon=(params or {}).get("lon"),
+                        entfernen=bool((params or {}).get("entfernen", False)),
                     )
                 elif aktion == "export":
                     antwort = fotos.starte_export(

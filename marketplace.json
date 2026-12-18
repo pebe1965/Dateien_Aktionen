@@ -13,7 +13,7 @@
     },
     {
       "module": "Apple Fotos-Mediathek",
-      "description": "Filtert iCloud-Fotos und Videos nach Zeitraum, Ort und Umkreis, Screenshots, fehlendem Album oder Dateigröße. Legt neue Alben an, verschiebt sicher in Zuletzt gelöscht und kopiert Originale strukturiert auf externe Laufwerke."
+      "description": "Filtert iCloud-Fotos und Videos nach Zeitraum, Ort und Umkreis, Screenshots, Album oder Größe. Legt neue Alben an, korrigiert Orte, verschiebt sicher in Zuletzt gelöscht und kopiert Originale strukturiert auf externe Laufwerke."
     },
     {
       "module": "Ordnungssystem, Projekte & Steuer",

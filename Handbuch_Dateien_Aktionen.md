@@ -686,7 +686,8 @@ Originale, die nur in iCloud liegen, lädt das Programm beim Kopieren automatisc
 
 ### Alben anlegen, Favoriten setzen und sicher löschen
 
-- **In Album:** Legt ausgewählte Treffer in ein bestehendes Album oder erstellt direkt ein neues Album in Apple Fotos.
+- **In Album:** Legt ausgewählte Treffer in ein bestehendes Album oder erstellt direkt ein neues Album in Apple Fotos. Jede Bildkarte zeigt darunter direkt an, ob das Foto bereits in einem Album liegt oder noch keinem Album zugeordnet ist.
+- **Ort ändern:** Korrigiert oder ergänzt die GPS-Koordinaten für einzelne oder mehrere ausgewählte Fotos (z. B. wenn ein Handy ohne GPS-Empfang einen falschen Ort gespeichert hat) oder entfernt falsche Ortsangaben.
 - **Favorit:** Markiert alle ausgewählten Fotos mit einem Herz.
 - **Löschen:** Verschiebt ausgewählte Fotos und Videos in **Zuletzt gelöscht** (30 Tage wiederherstellbar). macOS bittet dabei immer noch einmal um Bestätigung. Bei aktivem iCloud-Fotos verschwinden die gelöschten Bilder danach automatisch auch vom iPhone.
 

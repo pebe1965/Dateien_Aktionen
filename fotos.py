@@ -710,6 +710,63 @@ def setze_favorit(ids: List[str], wert: bool = True) -> dict:
     return {"ok": True, "aktualisiert": int(res.get("updated") or len(sauber)), "wert": bool(wert)}
 
 
+def setze_ort(
+    ids: List[str],
+    ort_name: str = "",
+    lat: Optional[float] = None,
+    lon: Optional[float] = None,
+    entfernen: bool = False,
+) -> dict:
+    sauber = [str(i) for i in (ids or []) if i]
+    if not sauber:
+        raise FotosFehler("Keine Fotos ausgewählt.")
+
+    aufgeloest_name = (ort_name or "").strip()
+    if entfernen:
+        payload: Dict[str, Any] = {"ids": sauber, "clear": True}
+    else:
+        if lat is None or lon is None:
+            if not aufgeloest_name:
+                raise FotosFehler("Bitte einen Ortsnamen eingeben.")
+            treffer = suche_ort(aufgeloest_name)
+            if not treffer:
+                raise FotosFehler(f"Ort „{aufgeloest_name}“ wurde nicht gefunden.")
+            lat = float(treffer[0]["lat"])
+            lon = float(treffer[0]["lon"])
+            aufgeloest_name = treffer[0].get("name") or aufgeloest_name
+        else:
+            lat = float(lat)
+            lon = float(lon)
+        payload = {"ids": sauber, "lat": lat, "lon": lon, "clear": False}
+
+    res = _run_helfer(["set_location"], stdin_obj=payload, timeout=120)
+    if not res.get("ok"):
+        raise FotosFehler(res.get("error") or "Ort konnte nicht geändert werden.")
+
+    # Lokalen Index direkt aktualisieren
+    id_set = set(sauber)
+    idx = lade_index()
+    if idx:
+        for it in idx.get("items", []):
+            if it.get("id") in id_set:
+                if entfernen:
+                    it.pop("lat", None)
+                    it.pop("lon", None)
+                else:
+                    it["lat"] = round(float(lat), 5)
+                    it["lon"] = round(float(lon), 5)
+        _speichere_index(idx)
+
+    return {
+        "ok": True,
+        "aktualisiert": int(res.get("updated") or len(sauber)),
+        "entfernt": bool(entfernen),
+        "ort_name": aufgeloest_name,
+        "lat": None if entfernen else round(float(lat), 5),
+        "lon": None if entfernen else round(float(lon), 5),
+    }
+
+
 def oeffne_fotos_app() -> dict:
     subprocess.run(["open", "-a", "Photos"], check=False)
     return {"ok": True}

@@ -514,6 +514,55 @@ static int cmdFavorite(void) {
     return 0;
 }
 
+static int cmdSetLocation(void) {
+    PHAuthorizationStatus st = ensureAuthorized(YES);
+    if (st != PHAuthorizationStatusAuthorized && st != PHAuthorizationStatusLimited) {
+        printJSON(@{@"ok": @NO, @"error": @"Keine Berechtigung für Fotos"});
+        return 1;
+    }
+    NSDictionary *req = readStdinJSON();
+    NSArray *ids = req[@"ids"];
+    BOOL clearLoc = [req[@"clear"] boolValue];
+    if (![ids isKindOfClass:[NSArray class]] || ids.count == 0) {
+        printJSON(@{@"ok": @NO, @"error": @"Keine Fotos ausgewählt"});
+        return 1;
+    }
+    CLLocation *newLoc = nil;
+    if (!clearLoc) {
+        if (req[@"lat"] == nil || req[@"lon"] == nil) {
+            printJSON(@{@"ok": @NO, @"error": @"Koordinaten (lat/lon) fehlen"});
+            return 1;
+        }
+        double lat = [req[@"lat"] doubleValue];
+        double lon = [req[@"lon"] doubleValue];
+        CLLocationCoordinate2D coord = CLLocationCoordinate2DMake(lat, lon);
+        if (!CLLocationCoordinate2DIsValid(coord)) {
+            printJSON(@{@"ok": @NO, @"error": @"Ungültige GPS-Koordinaten"});
+            return 1;
+        }
+        newLoc = [[CLLocation alloc] initWithLatitude:lat longitude:lon];
+    }
+
+    PHFetchResult<PHAsset *> *assets = [PHAsset fetchAssetsWithLocalIdentifiers:ids options:nil];
+    if (assets.count == 0) {
+        printJSON(@{@"ok": @NO, @"error": @"Ausgewählte Fotos nicht gefunden"});
+        return 1;
+    }
+    NSError *err = nil;
+    BOOL ok = [[PHPhotoLibrary sharedPhotoLibrary] performChangesAndWait:^{
+        [assets enumerateObjectsUsingBlock:^(PHAsset *a, NSUInteger idx, BOOL *stop) {
+            PHAssetChangeRequest *cr = [PHAssetChangeRequest changeRequestForAsset:a];
+            cr.location = newLoc;
+        }];
+    } error:&err];
+    if (!ok) {
+        printJSON(@{@"ok": @NO, @"error": err ? err.localizedDescription : @"Ort konnte nicht geändert werden"});
+        return 1;
+    }
+    printJSON(@{@"ok": @YES, @"updated": @(assets.count), @"cleared": @(clearLoc)});
+    return 0;
+}
+
 static void applyAssetDates(NSString *path, PHAsset *asset) {
     if (!asset.creationDate) return;
     [[NSFileManager defaultManager] setAttributes:@{
@@ -741,6 +790,8 @@ int main(int argc, const char * argv[]) {
             return cmdAlbumAdd();
         } else if ([cmd isEqualToString:@"favorite"]) {
             return cmdFavorite();
+        } else if ([cmd isEqualToString:@"set_location"]) {
+            return cmdSetLocation();
         } else if ([cmd isEqualToString:@"export"]) {
             return cmdExport();
         }
