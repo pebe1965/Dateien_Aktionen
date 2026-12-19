@@ -1213,7 +1213,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # Fehlt das Feld (alte Oberfläche), bleibt der gespeicherte Code stehen.
             z_code = params.get("notionary_zugangscode")
             z_code = config.NOTIONARY_ZUGANGSCODE if z_code is None else str(z_code).strip()
-            g_mod = params.get("gemini_model", "gemini-2.5-flash").strip()
+            g_mod = params.get("gemini_model", "gemini-3.8-flash").strip()
             l_url = params.get("local_url", "http://localhost:1234/v1/chat/completions").strip()
 
             # Ordnungssystem: Fehlen die Felder (alte Oberfläche), bleiben die Werte stehen.
@@ -1228,7 +1228,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "AI_PROVIDER": prov,
                 "NOTIONARY_ZUGANGSCODE": z_code,
                 "GEMINI_API_KEY": g_key or config.GEMINI_API_KEY,
-                "GEMINI_MODEL": g_mod or "gemini-2.5-flash",
+                "GEMINI_MODEL": g_mod or "gemini-3.8-flash",
                 "LOCAL_API_URL": l_url or "http://localhost:1234/v1/chat/completions",
                 "LOCAL_MODEL": "local-model",
                 "ORDNUNG_BASIS": o_basis,

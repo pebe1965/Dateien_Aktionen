@@ -1,6 +1,7 @@
-## Neu in 1.19.1
+## Neu in 1.19.2
 
-- **Ausführliches, einsteigerfreundliches Handbuch:** Das eingebaute Handbuch wurde komplett überarbeitet und führt jetzt wie ein persönlicher Assistent Schritt für Schritt durch alle Bereiche — inklusive neuer Einstiegstabelle („Was willst du heute erledigen?“), 5-Minuten-Probelauf, Alltagsbeispielen für Dateien, Ordnungssystem, Projekte, Steuer und Autopilot sowie 5 konkreten Praxisbeispielen für den neuen Bereich **Fotos** (Screenshots, Urlaubsalbum, GPS-Ort korrigieren, Export auf externe Festplatte und Duplikate).
-- **Erweiterte Problemlösungen & Begriffe:** Neue Hilfestellungen und laienverständliche Erklärungen rund um iCloud-Fotos, Megapixel, GPS-Koordinaten, Bild-Fingerabdrücke und „Zuletzt gelöscht“.
+- Standard-Modell für eigenen Gemini-Schlüssel auf **Gemini 3.8 Flash** (`gemini-3.8-flash`) aktualisiert.
+- Bestehende Installationen mit `gemini-2.5-flash` oder `gemini-3.7-flash` in den gespeicherten Einstellungen werden einmalig automatisch auf `gemini-3.8-flash` umgestellt; andere Werte bleiben unverändert. Wer danach bewusst ein älteres Modell einträgt, behält es.
+- Der Weg über den NotionaryAtlas-Zugangscode bleibt unverändert (dort bestimmt die App das Modell).
 
 Installation: DMG öffnen, App in „Programme“ ziehen (bei Nachfrage „Ersetzen“). Einstellungen, Verlauf und Zugangscode bleiben erhalten.

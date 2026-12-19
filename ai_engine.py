@@ -2,7 +2,7 @@
 Modul: ai_engine.py
 Das semantische Gehirn für die Inhaltsanalyse und intelligente Benennung.
 Unterstützt:
-- Google Gemini API (z. B. gemini-3.7-flash, gemini-3.8-flash, gemini-2.5-flash)
+- Google Gemini API (z. B. gemini-3.8-flash, gemini-3.7-flash, gemini-2.5-flash)
 - Lokale KI-Server (OpenAI-kompatibel via MLX, Ollama, LM Studio)
 - Intelligente Offline-Heuristik (Fallback mit Regex & Metadaten)
 """

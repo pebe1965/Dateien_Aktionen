@@ -86,7 +86,7 @@ Tragen Sie in der `.env` Ihren Gemini-API-Schlüssel und Ihr bevorzugtes Modell 
 ```env
 AI_PROVIDER=gemini
 GEMINI_API_KEY=Ihr_Gemini_API_Key
-GEMINI_MODEL=gemini-2.5-flash   # oder z. B. gemini-3.7-flash
+GEMINI_MODEL=gemini-3.8-flash   # oder z. B. gemini-3.7-flash
 ```
 
 *(Alternativ können Sie für lokale Modelle `AI_PROVIDER=local` mit LM Studio, MLX oder Ollama nutzen).*

@@ -11,7 +11,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 
 # Anwendungs-Version & GitHub Repository für automatische Updates
-APP_VERSION = "1.19.1"
+APP_VERSION = "1.19.2"
 GITHUB_REPO = "pebe1965/Dateien_Aktionen"
 
 # --- DATEN DES NUTZERS ---
@@ -53,6 +53,49 @@ def _uebernehme_alte_daten() -> None:
 
 _uebernehme_alte_daten()
 
+
+def _migriere_gemini_modell() -> None:
+    """Einmalig: Alte Standardmodelle in der gespeicherten .env auf gemini-3.8-flash heben.
+
+    Nur exakte Treffer ("gemini-2.5-flash" oder "gemini-3.7-flash") werden
+    angepasst. Andere Werte bleiben unangetastet. Eine Marker-Datei im
+    Datenordner stellt sicher, dass danach bewusst eingetragene ältere Modelle
+    erhalten bleiben.
+    """
+    marker = DATA_DIR / ".migration_gemini_3_8_done"
+    if marker.exists():
+        return
+    try:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        if ENV_PATH.exists():
+            lines = ENV_PATH.read_text(encoding="utf-8").splitlines(keepends=True)
+            changed = False
+            new_lines = []
+            for line in lines:
+                stripped = line.strip()
+                if stripped and not stripped.startswith("#") and "=" in stripped:
+                    key, val = stripped.split("=", 1)
+                    if key.strip() == "GEMINI_MODEL":
+                        clean_val = val.strip()
+                        clean_val = (
+                            clean_val.split(" #")[0] if not clean_val.startswith("#") else ""
+                        ).strip().strip('"').strip("'")
+                        if clean_val in ("gemini-2.5-flash", "gemini-3.7-flash"):
+                            ending = "\n" if line.endswith("\n") else ""
+                            new_lines.append(f"GEMINI_MODEL=gemini-3.8-flash{ending}")
+                            changed = True
+                            continue
+                new_lines.append(line)
+            if changed:
+                ENV_PATH.write_text("".join(new_lines), encoding="utf-8")
+                os.chmod(ENV_PATH, 0o600)
+        marker.write_text("gemini-3.8-flash\n", encoding="utf-8")
+    except Exception as e:
+        print(f"⚠️ Gemini-Modell konnte nicht migriert werden: {e}")
+
+
+_migriere_gemini_modell()
+
 # .env-Datei automatisch laden (falls vorhanden), ganz ohne externe Bibliothek
 env_path = ENV_PATH
 if env_path.exists():
@@ -87,8 +130,8 @@ NOTIONARY_MARKETPLACE_URL = "https://app.pberthold.com/marketplace"
 
 # Gemini-Einstellungen
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-# Standard-Modell (z. B. "gemini-2.5-flash", "gemini-3.7-flash", "gemini-3.8-flash", "gemini-3.1-pro")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+# Standard-Modell (z. B. "gemini-3.8-flash", "gemini-3.7-flash", "gemini-2.5-flash", "gemini-3.1-pro")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 
 # Lokale KI-Einstellungen (falls AI_PROVIDER = "local")
 LOCAL_API_URL = os.getenv("LOCAL_API_URL", "http://localhost:1234/v1/chat/completions")
