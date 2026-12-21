@@ -680,7 +680,7 @@ Oben über der Galerie stehen zuerst sechs **Schnellfilter-Karten** für die hä
 
 Darunter kannst du alle Filter fein kombinieren:
 
-- **Medienart und Album:** Wähle zum Beispiel **Nur Fotos**, **Nur Videos**, **Screenshots**, **Live Photos** oder ein bestimmtes Album (oder **In keinem Album**). Wenn du **Medienart** oder **Album** umstellst, werden vorherige Filter automatisch zurückgesetzt, damit du immer alle passenden Bilder der neuen Auswahl siehst.
+- **Medienart und Album** kannst du in beliebiger Reihenfolge wählen. Mit **Nur Videos** siehst du nur die Videos des gewählten Albums. Wechselst du zu **Nur Fotos**, bleibt das Album ausgewählt. Weitere Filter und die Sortierung bleiben ebenfalls erhalten. Mit **Alle Medien** setzt du alle Filter zurück.
 - **Zeitraum und Alter:** Filtere nach exaktem Start- und Enddatum (**Von – Bis**), nach **Älter als** (z. B. 30 Tage oder 1 Jahr) oder gezielt nach **Ohne Aufnahmedatum**.
 - **Ort und Umkreis:** Tippe eine Stadt, Insel oder Region ein (z. B. `Gardasee`), wähle den Radius (5 bis 250 km) und klicke auf das Ortssymbol. Darunter findest du außerdem klickbare Schaltflächen für deine häufigsten Aufnahmeorte. Über **GPS-Status** findest du auch alle Bilder ohne Ortsangabe.
 - **Größe MB (≥ / ≤):** Mit **≥ Min** findest du große Speicherfresser (z. B. `50` für Videos ab 50 MB). Mit **≤ Max** findest du sehr kleine Dateien (z. B. `0,5` für Bilder bis 500 KB).

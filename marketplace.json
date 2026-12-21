@@ -13,7 +13,7 @@
     },
     {
       "module": "Apple Fotos-Mediathek",
-      "description": "Filtert Fotos und Videos, findet Duplikate, verwaltet Alben und korrigiert Orte. Kopiert Originale inklusive Live Photos auf externe Laufwerke. Beim Verschieben werden Originale erst nach Prüfung und Bestätigung gelöscht."
+      "description": "Filtert nach Album und Medienart, findet Duplikate, verwaltet Alben und korrigiert Orte. Kopiert Originale inklusive Live Photos auf externe Laufwerke. Beim Verschieben werden Originale erst nach Prüfung und Bestätigung gelöscht."
     },
     {
       "module": "Ordnungssystem, Projekte & Steuer",

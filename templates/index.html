@@ -1269,7 +1269,7 @@
                         <!-- Typ -->
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Medienart</label>
-                            <select id="fotos-typ" onchange="fotosWechsleTyp(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                            <select id="fotos-typ" onchange="fotosAbfragen(1)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                                 <option value="alle">Alle Fotos &amp; Videos</option>
                                 <option value="fotos">Nur Fotos</option>
                                 <option value="videos">Nur Videos</option>
@@ -1284,7 +1284,7 @@
                         <!-- Album -->
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Album</label>
-                            <select id="fotos-album" onchange="fotosWechsleAlbum(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                            <select id="fotos-album" onchange="fotosAbfragen(1)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                                 <option value="">Alle Alben</option>
                                 <option value="__ohne__">⚠ In keinem Album (unsortiert)</option>
                             </select>
@@ -5726,18 +5726,6 @@
             fotosAbfragen(1);
         }
 
-        function fotosWechsleTyp(neuerTyp) {
-            fotosResetFilter(false);
-            document.getElementById('fotos-typ').value = neuerTyp;
-            fotosAbfragen(1);
-        }
-
-        function fotosWechsleAlbum(neuesAlbum) {
-            fotosResetFilter(false);
-            document.getElementById('fotos-album').value = neuesAlbum;
-            fotosAbfragen(1);
-        }
-
         function fotosResetFilter(neuLaden = true) {
             document.getElementById('fotos-typ').value = 'alle';
             document.getElementById('fotos-album').value = '';
@@ -5825,7 +5813,9 @@
             fotosAbfragen(1);
         }
 
+        let fotosAbfrageNummer = 0;
         async function fotosAbfragen(seite = 1) {
+            const nummer = ++fotosAbfrageNummer;
             fotosSeite = Math.max(1, seite);
             const payload = {
                 typ: document.getElementById('fotos-typ').value,
@@ -5855,7 +5845,8 @@
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();
-                if (!data.hat_index) return;
+                // Eine langsamere Antwort darf neuere Filterergebnisse nicht ersetzen.
+                if (nummer !== fotosAbfrageNummer || !data.hat_index) return;
 
                 fotosAktuelleItems = data.items || [];
                 fotosAlleTrefferIds = data.alle_ids || [];

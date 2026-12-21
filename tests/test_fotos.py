@@ -119,6 +119,19 @@ class TestFotosBackend(unittest.TestCase):
     def setUp(self):
         fotos._speichere_index(_sample_index())
 
+    def test_medienart_und_album_kombinieren(self):
+        html = (Path(config.BASE_DIR) / "templates/index.html").read_text(encoding="utf-8")
+        for feld in ("fotos-typ", "fotos-album"):
+            self.assertRegex(html, rf'<select id="{feld}"[^>]*onchange="fotosAbfragen\(1\)"')
+        idx = _sample_index()
+        idx["items"].append(dict(idx["items"][1], id="anderes-video", albums=["alb-2"]))
+        fotos._speichere_index(idx)
+        for typ, erwartet in (("videos", ["vid-1"]), ("fotos", ["img-1"])):
+            with self.subTest(typ=typ):
+                res = fotos.abfrage({"typ": typ, "album": "alb-1"})
+                self.assertEqual(res["alle_ids"], erwartet)
+                self.assertEqual([it["id"] for it in res["items"]], erwartet)
+
     def test_filter_screenshots_and_ohne_album(self):
         res = fotos.abfrage({"typ": "screenshots"})
         self.assertEqual(res["gesamt"], 1)
