@@ -744,6 +744,8 @@ def rollback_manifest(manifest_path: Path) -> int:
     with open(manifest_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
+    if data.get("foto_verschieben"):
+        raise ValueError("Diese Fotos können die einzigen Originale sein. Die Kopien bleiben geschützt.")
     actions = data.get("actions", [])
     restored_count = 0
 
@@ -762,6 +764,20 @@ def rollback_manifest(manifest_path: Path) -> int:
             import speicher
             if dst and speicher.hole_aus_papierkorb(dst, src):
                 restored_count += 1
+            continue
+
+        if entry.get("foto_sha256"):
+            import speicher
+            if dst.is_file() and not dst.is_symlink():
+                stat = dst.stat()
+                if (stat.st_ino != entry["foto_inode"] or stat.st_birthtime != entry["foto_erstellt"]):
+                    continue
+                digest = hashlib.sha256()
+                with dst.open("rb") as f:
+                    while block := f.read(1024 * 1024):
+                        digest.update(block)
+                if digest.hexdigest() == entry["foto_sha256"] and speicher.in_papierkorb(dst):
+                    restored_count += 1
             continue
 
         if is_copy:

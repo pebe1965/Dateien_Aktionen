@@ -13,7 +13,7 @@
     },
     {
       "module": "Apple Fotos-Mediathek",
-      "description": "Filtert iCloud-Fotos nach Zeit, Ort, Screenshots, Album oder Größe, findet doppelte und sehr ähnliche Fotos, legt Alben an, korrigiert Orte, löscht sicher und kopiert Originale auf externe Laufwerke."
+      "description": "Filtert Fotos und Videos, findet Duplikate, verwaltet Alben und korrigiert Orte. Kopiert Originale inklusive Live Photos auf externe Laufwerke. Beim Verschieben werden Originale erst nach Prüfung und Bestätigung gelöscht."
     },
     {
       "module": "Ordnungssystem, Projekte & Steuer",

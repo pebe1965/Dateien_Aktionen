@@ -1144,8 +1144,11 @@
                 </div>
                 <div class="text-xs text-emerald-800 flex flex-wrap justify-between gap-2">
                     <span id="fotos-export-detail">Vorbereitung…</span>
-                    <span id="fotos-export-ziel" class="font-mono text-emerald-700"></span>
+                    <span id="fotos-export-pfad" class="font-mono text-emerald-700 break-all"></span>
                 </div>
+                <div id="fotos-export-fehler" role="alert" class="text-xs text-rose-800 whitespace-pre-wrap max-h-32 overflow-auto"></div>
+                <button id="fotos-export-retry" onclick="fotosExportAktion('export_fortsetzen')" class="hidden px-3 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold">Fortsetzen / Fehler erneut versuchen</button>
+                <button id="fotos-export-delete" onclick="fotosExportLoeschen()" class="hidden px-3 py-2 bg-rose-600 text-white rounded-xl text-xs font-semibold">Originale in Apple Fotos löschen…</button>
             </div>
 
             <!-- Platzhalter vor erstem Scan -->
@@ -1393,7 +1396,7 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="fotosOeffneExportModal()" id="btn-fotos-export" disabled class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
-                            💾 Auf Laufwerk / Ordner kopieren
+                            💾 Kopieren / Verschieben
                         </button>
                         <button onclick="fotosOeffneAlbumModal()" id="btn-fotos-album" disabled class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
                             📚 In Album
@@ -1426,9 +1429,9 @@
 
     <!-- MODAL: FOTOS EXPORTIEREN (EXTERNE PLATTE / ORDNER) -->
     <div id="fotos-export-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4" onclick="if(event.target === this) fotosSchliesseExportModal()">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-200">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto border border-slate-200">
             <div class="p-4 px-6 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-                <h3 class="font-bold text-slate-800 text-base">💾 Fotos auf Laufwerk oder Ordner kopieren</h3>
+                <h3 class="font-bold text-slate-800 text-base">💾 Fotos und Videos auf ein Laufwerk kopieren</h3>
                 <button onclick="fotosSchliesseExportModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">✕</button>
             </div>
             <div class="p-6 space-y-4 text-sm">
@@ -1454,7 +1457,7 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Dateiformat</label>
                         <select id="fotos-export-format" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-                            <option value="original">Original unverändert (HEIC / MOV)</option>
+                            <option value="original">Original unverändert (inkl. Live Photos)</option>
                             <option value="jpeg">Kompatibles JPEG (Bilder als .jpg)</option>
                         </select>
                     </div>
@@ -1462,20 +1465,24 @@
                 <div class="space-y-2 pt-1">
                     <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                         <input type="checkbox" id="fotos-export-skip" checked class="rounded border-slate-300">
-                        <span>Bereits vorhandene Dateien am Ziel überspringen (ideal für wiederholte Sicherungen)</span>
+                        <span>Identische Dateien nach Prüfung überspringen</span>
                     </label>
                     <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                         <input type="checkbox" id="fotos-export-datum-name" class="rounded border-slate-300">
                         <span>Aufnahmedatum vor den Dateinamen setzen (z. B. <code>2025-08-14_IMG_1234.HEIC</code>)</span>
                     </label>
                 </div>
+                <label class="flex items-start gap-2 p-3 rounded-xl bg-amber-50 text-xs text-amber-950">
+                    <input type="checkbox" id="fotos-export-move" onchange="fotosExportModus()" class="mt-0.5">
+                    <span><strong>Verschieben vorbereiten</strong> – eigene Originalkopien anlegen. Erst nach vollständiger Prüfung kannst du das Löschen in Apple Fotos separat bestätigen. Bearbeitungen und Alben werden nicht gesichert.</span>
+                </label>
                 <p class="text-[11px] text-slate-500">
-                    Originale, die nur in iCloud liegen, werden beim Kopieren automatisch in voller Qualität geladen. Das originale Aufnahmedatum bleibt erhalten.
+                    iCloud-Originale werden bei Bedarf geladen. Vorhandene Dateien bleiben erhalten. Bei Namenskonflikten wird eine Nummer ergänzt.
                 </p>
             </div>
             <div class="p-4 px-6 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
                 <button onclick="fotosSchliesseExportModal()" class="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700">Abbrechen</button>
-                <button onclick="fotosStarteExport()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-xs">💾 Jetzt kopieren</button>
+                <button id="fotos-export-start" onclick="fotosStarteExport()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-xs">Kopieren und prüfen</button>
             </div>
         </div>
     </div>
@@ -3642,7 +3649,7 @@
                             <div class="text-xs text-slate-500 mt-0.5">${m.total_actions} Aktionen am ${m.date}</div>
                         </div>
                         ${m.rueckgaengig === false
-                            ? '<span class="px-3.5 py-1.5 bg-slate-100 text-slate-500 text-xs font-semibold rounded-lg border border-slate-200" title="Endgültig gelöschte Dateien lassen sich nicht zurückholen.">nicht wiederherstellbar</span>'
+                            ? '<span class="px-3.5 py-1.5 bg-slate-100 text-slate-500 text-xs font-semibold rounded-lg border border-slate-200" title="Diese Aktion kann im Verlauf nicht zurückgenommen werden.">nicht rückgängig zu machen</span>'
                             : `<button onclick="undoManifest('${m.filename}')" class="px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-lg transition border border-rose-200">
                             ↩️ Rückgängig machen
                         </button>`}
@@ -5599,9 +5606,9 @@
                     document.getElementById('fotos-scan-box').classList.add('hidden');
                 }
 
-                if (st.export && st.export.laeuft) {
+                if (st.export && (st.export.laeuft || st.export.token || st.export.fortsetzen)) {
                     fotosAktualisiereExportBox(st.export);
-                    fotosStarteExportPolling();
+                    if (st.export.laeuft) fotosStarteExportPolling();
                 }
 
                 if (st.hat_index) {
@@ -6284,9 +6291,28 @@
         }
 
         // --- Export-Modal ---
+        let fotosExportIds = [];
+        let fotosExportStand = {};
+        function fotosExportModus() {
+            const move = document.getElementById('fotos-export-move').checked;
+            const fmt = document.getElementById('fotos-export-format');
+            fmt.disabled = move;
+            if (move) fmt.value = 'original';
+            const skip = document.getElementById('fotos-export-skip');
+            skip.disabled = move;
+            skip.checked = !move;
+        }
+
         async function fotosOeffneExportModal() {
-            const n = fotosAuswahl.size;
+            fotosExportIds = Array.from(fotosAuswahl);
+            document.getElementById('fotos-export-move').checked = false;
+            document.getElementById('fotos-export-format').value = 'original';
+            fotosExportModus();
+            const n = fotosExportIds.length;
             if (!n) return;
+            const treffer = new Set(fotosAlleTrefferIds);
+            const weitere = fotosExportIds.filter(id => !treffer.has(id)).length;
+            if (weitere && !confirm(weitere + ' der ' + n + ' markierten Medien liegen außerhalb des aktuellen Filters. Alle markierten Medien einbeziehen?')) return;
             document.getElementById('fotos-export-summary').textContent =
                 n.toLocaleString('de-DE') + ' ausgewählte Medien werden kopiert (die Originale in Apple Fotos bleiben unverändert erhalten).';
             // Externe Laufwerke frisch abfragen
@@ -6294,7 +6320,10 @@
                 const res = await fetch('/api/fotos/status');
                 const st = await res.json();
                 fotosLaufwerke = st.laufwerke || [];
-            } catch (e) {}
+                if (st.export.laeuft) return alert('Ein Export läuft bereits.');
+                if ((st.export.fortsetzen || st.export.token) &&
+                    !confirm('Ein neuer Auftrag ersetzt die Möglichkeit, den letzten Auftrag fortzusetzen. Alle Dateien bleiben erhalten. Fortfahren?')) return;
+            } catch (e) { return alert('Laufwerke konnten nicht geladen werden. ' + e.message); }
 
             const lwBox = document.getElementById('fotos-laufwerke-liste');
             if (!fotosLaufwerke.length) {
@@ -6303,12 +6332,14 @@
                 lwBox.innerHTML = fotosLaufwerke.map(lw => {
                     const info = lw.frei_gb !== null && lw.frei_gb !== undefined ? ' (' + lw.frei_gb + ' GB frei)' : '';
                     const zielVorschlag = lw.typ === 'extern' ? (lw.pfad + '/Fotos_Export') : lw.pfad;
-                    return '<button type="button" onclick="document.getElementById(\'fotos-export-ziel\').value=\'' +
-                        escHtml(zielVorschlag).replace(/'/g, '&#39;') + '\'" ' +
+                    return '<button type="button" data-ziel="' + escHtml(zielVorschlag) + '" ' +
                         'class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 text-xs font-medium border border-slate-200">' +
                         (lw.typ === 'extern' ? '💽 ' : '📥 ') + escHtml(lw.name) + escHtml(info) + '</button>';
                 }).join('');
             }
+            lwBox.querySelectorAll('button[data-ziel]').forEach(button => {
+                button.onclick = () => { document.getElementById('fotos-export-ziel').value = button.dataset.ziel; };
+            });
             document.getElementById('fotos-export-modal').classList.remove('hidden');
         }
 
@@ -6323,79 +6354,97 @@
                 if (data.path) {
                     document.getElementById('fotos-export-ziel').value = data.path;
                 }
-            } catch (e) {}
+            } catch (e) { alert('Ordnerauswahl fehlgeschlagen. ' + e.message); }
         }
 
         async function fotosStarteExport() {
-            const ids = Array.from(fotosAuswahl);
+            const ids = fotosExportIds;
             const ziel = document.getElementById('fotos-export-ziel').value.trim();
             if (!ziel) {
                 alert('Bitte ein externes Laufwerk oder einen Zielordner angeben.');
                 return;
             }
             const payload = {
-                ids,
+                ids, verschieben: document.getElementById('fotos-export-move').checked,
                 ziel,
                 struktur: document.getElementById('fotos-export-struktur').value,
                 format: document.getElementById('fotos-export-format').value,
                 ueberspringen: document.getElementById('fotos-export-skip').checked,
                 datum_im_namen: document.getElementById('fotos-export-datum-name').checked
             };
+            await fotosExportAktion('export', payload);
+        }
+
+        async function fotosExportAktion(aktion, payload = {}) {
             try {
-                const res = await fetch('/api/fotos/export', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(payload)
+                const res = await fetch('/api/fotos/' + aktion, {
+                    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
                 });
                 const data = await res.json();
-                if (!res.ok || data.error) {
-                    alert(data.error || 'Export konnte nicht gestartet werden.');
-                    return;
-                }
+                if (!res.ok || !data.ok) throw new Error(data.error || 'Auftrag fehlgeschlagen.');
                 fotosSchliesseExportModal();
-                document.getElementById('fotos-export-box').classList.remove('hidden');
+                fotosAktualisiereExportBox({...data, laeuft: true, loeschen: aktion === 'export_bestaetigen'});
+                document.getElementById('fotos-export-box').scrollIntoView({block: 'center'});
                 fotosStarteExportPolling();
-            } catch (e) {
-                alert('Export-Fehler: ' + e.message);
-            }
+            } catch (e) { alert('Export – ' + e.message); }
+        }
+
+        function fotosExportLoeschen() {
+            const ex = fotosExportStand;
+            if (!ex.token || ex.laeuft) return;
+            if (!confirm(ex.gesamt + ' geprüfte Medien aus Apple Fotos löschen?\n\nZiel: ' + ex.ziel +
+                '\n\nDies betrifft auch iCloud und alle synchronisierten Geräte. Bearbeitungen und Albumzuordnungen gehen verloren. Die Originale kommen in „Zuletzt gelöscht“.')) return;
+            fotosExportAktion('export_bestaetigen', {token: ex.token, bestaetigt: true});
         }
 
         function fotosAktualisiereExportBox(ex) {
-            const box = document.getElementById('fotos-export-box');
-            box.classList.remove('hidden');
-            const gesamt = Math.max(1, ex.gesamt || 1);
-            const pct = Math.min(100, Math.round(((ex.erledigt || 0) / gesamt) * 100));
+            fotosExportStand = ex;
+            document.getElementById('fotos-export-box').classList.remove('hidden');
+            const bytes = (ex.bytes || 0) + (ex.lauf_bytes || 0);
+            const sek = Date.now()/1000 - ex.start;
+            const rest = ex.laeuft && !ex.loeschen && sek > 2 && bytes && ex.gesamt_bytes > bytes
+                ? ' · noch ca. ' + Math.ceil(sek * (ex.gesamt_bytes - bytes) / bytes / 60) + ' Min.' : '';
+            const pct = Math.round(100 * (ex.erledigt || 0) / Math.max(1, ex.gesamt));
             document.getElementById('fotos-export-bar').style.width = pct + '%';
-            document.getElementById('fotos-export-titel').textContent = ex.laeuft
-                ? ('💾 Export läuft… (' + (ex.erledigt || 0) + ' / ' + ex.gesamt + ')')
-                : (ex.fehler ? '⚠️ Export mit Fehler beendet' : '✅ Export abgeschlossen');
+            document.getElementById('fotos-export-titel').textContent = (ex.laeuft
+                ? (ex.loeschen ? 'Verschieben' : 'Kopieren und prüfen')
+                : ex.fehler || ex.fortsetzen ? 'Export unvollständig' : ex.token ? 'Geprüft – Originale noch in Apple Fotos'
+                : ex.geloescht ? 'Verschieben abgeschlossen' : 'Kopien geprüft') +
+                ' · ' + (ex.erledigt || 0) + ' / ' + ex.gesamt + ' Medien';
             document.getElementById('fotos-export-detail').textContent =
-                'Kopiert: ' + (ex.exportiert || 0) + ' · Übersprungen: ' + (ex.uebersprungen || 0) +
-                (ex.fehler_anzahl ? ' · Fehler: ' + ex.fehler_anzahl : '') +
-                (ex.aktuell ? ' · ' + ex.aktuell : '');
-            document.getElementById('fotos-export-ziel').textContent = ex.ziel || '';
-            document.getElementById('btn-fotos-export-cancel').classList.toggle('hidden', !ex.laeuft);
+                'Dateien kopiert: ' + (ex.exportiert || 0) + ' · Bereits vorhanden: ' + (ex.uebersprungen || 0) +
+                ' · ' + fotosFormatBytes(bytes) + (ex.gesamt_bytes ? ' von ca. ' + fotosFormatBytes(ex.gesamt_bytes) : '') +
+                rest + (ex.aktuell ? ' · ' + ex.aktuell : '');
+            document.getElementById('fotos-export-pfad').textContent = ex.ziel || '';
+            document.getElementById('fotos-export-fehler').textContent =
+                [ex.fehler, ...(ex.letzte_fehler || [])].filter(Boolean).join('\n');
+            document.getElementById('btn-fotos-export-cancel').classList.toggle('hidden', !ex.laeuft || !!ex.loeschen);
             document.getElementById('btn-fotos-export-close').classList.toggle('hidden', !!ex.laeuft);
+            document.getElementById('fotos-export-delete').classList.toggle('hidden', !ex.token || ex.laeuft);
+            document.getElementById('fotos-export-retry').classList.toggle('hidden', !ex.fortsetzen || ex.laeuft);
         }
 
         function fotosStarteExportPolling() {
-            if (fotosExportTimer) clearInterval(fotosExportTimer);
-            fotosExportTimer = setInterval(async () => {
+            clearTimeout(fotosExportTimer);
+            async function poll() {
                 try {
-                    const res = await fetch('/api/fotos/status');
-                    const st = await res.json();
-                    if (st.export) {
-                        fotosAktualisiereExportBox(st.export);
-                        if (!st.export.laeuft) {
-                            clearInterval(fotosExportTimer);
-                            fotosExportTimer = null;
+                    const res = await fetch('/api/fotos/export_status');
+                    if (!res.ok) throw new Error();
+                    const ex = await res.json();
+                    fotosAktualisiereExportBox(ex);
+                    if (!ex.laeuft) {
+                        if (ex.geloescht) {
+                            fotosAuswahlLeeren();
+                            fotosAbfragen(1);
                         }
+                        return;
                     }
                 } catch (e) {
-                    clearInterval(fotosExportTimer);
-                    fotosExportTimer = null;
+                    document.getElementById('fotos-export-fehler').textContent = 'Status nicht erreichbar. Neuer Versuch folgt…';
                 }
-            }, 800);
+                fotosExportTimer = setTimeout(poll, 800);
+            }
+            poll();
         }
 
         async function fotosExportAbbrechen() {

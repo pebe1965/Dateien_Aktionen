@@ -388,6 +388,34 @@ static int cmdRevGeocode(double lat, double lon) {
     return 0;
 }
 
+static NSDictionary *resourceInfo(PHAssetResource *r, NSUInteger index) {
+    NSNumber *size = @0;
+    @try { size = [r valueForKey:@"fileSize"] ?: @0; }
+    @catch (NSException *exception) {}
+    return @{@"index": @(index), @"name": r.originalFilename ?: @"",
+             @"size": size, @"type": @(r.type)};
+}
+
+static NSDictionary *inventory(PHAsset *asset) {
+    NSMutableArray *parts = [NSMutableArray array];
+    BOOL video = asset.mediaType == PHAssetMediaTypeVideo;
+    BOOL live = (asset.mediaSubtypes & PHAssetMediaSubtypePhotoLive) != 0;
+    BOOL primary = NO, paired = NO;
+    NSUInteger index = 0;
+    for (PHAssetResource *r in [PHAssetResource assetResourcesForAsset:asset]) {
+        BOOL main = r.type == (video ? PHAssetResourceTypeVideo : PHAssetResourceTypePhoto);
+        primary |= main;
+        paired |= r.type == PHAssetResourceTypePairedVideo;
+        if (main || r.type == PHAssetResourceTypePairedVideo ||
+            r.type == PHAssetResourceTypeAlternatePhoto || r.type == PHAssetResourceTypeAudio) {
+            [parts addObject:resourceInfo(r, index)];
+        }
+        index++;
+    }
+    return @{@"parts": parts, @"complete": @(primary && (!live || paired)),
+             @"video": @(video), @"modified": @(llround(asset.modificationDate.timeIntervalSince1970 * 1000))};
+}
+
 static int cmdDelete(void) {
     PHAuthorizationStatus st = ensureAuthorized(YES);
     if (st != PHAuthorizationStatusAuthorized && st != PHAuthorizationStatusLimited) {
@@ -404,6 +432,17 @@ static int cmdDelete(void) {
     if (assets.count == 0) {
         printJSON(@{@"ok": @NO, @"error": @"Keine passenden Fotos in der Mediathek gefunden"});
         return 1;
+    }
+    NSDictionary *expected = req[@"expected"];
+    if (expected) {
+        BOOL valid = assets.count == ids.count && expected.count == ids.count;
+        for (PHAsset *asset in assets) {
+            valid &= [inventory(asset) isEqual:expected[asset.localIdentifier]];
+        }
+        if (!valid) {
+            printJSON(@{@"ok": @NO, @"error": @"Auswahl in Fotos geändert. Nichts gelöscht."});
+            return 1;
+        }
     }
     NSError *err = nil;
     BOOL ok = [[PHPhotoLibrary sharedPhotoLibrary] performChangesAndWait:^{
@@ -667,15 +706,7 @@ static int cmdHashes(NSString *outPath) {
     return 0;
 }
 
-static void applyAssetDates(NSString *path, PHAsset *asset) {
-    if (!asset.creationDate) return;
-    [[NSFileManager defaultManager] setAttributes:@{
-        NSFileCreationDate: asset.creationDate,
-        NSFileModificationDate: asset.creationDate
-    } ofItemAtPath:path error:nil];
-}
-
-static BOOL exportAssetAsJPEG(PHAsset *asset, NSString *targetPath, NSError **outError) {
+static BOOL exportAssetAsJPEG(PHAsset *asset, NSError **outError) {
     PHImageRequestOptions *opts = [[PHImageRequestOptions alloc] init];
     opts.synchronous = YES;
     opts.networkAccessAllowed = YES;
@@ -698,13 +729,13 @@ static BOOL exportAssetAsJPEG(PHAsset *asset, NSString *targetPath, NSError **ou
         NSMutableDictionary *destProps = props ? [props mutableCopy] : [NSMutableDictionary dictionary];
         destProps[(__bridge NSString *)kCGImageDestinationLossyCompressionQuality] = @(0.92);
 
-        NSURL *destURL = [NSURL fileURLWithPath:targetPath];
-        CGImageDestinationRef dest = CGImageDestinationCreateWithURL((__bridge CFURLRef)destURL,
+        NSMutableData *output = [NSMutableData data];
+        CGImageDestinationRef dest = CGImageDestinationCreateWithData((__bridge CFMutableDataRef)output,
                                                                      (__bridge CFStringRef)UTTypeJPEG.identifier,
                                                                      1, NULL);
         if (dest) {
             CGImageDestinationAddImageFromSource(dest, src, 0, (__bridge CFDictionaryRef)destProps);
-            success = CGImageDestinationFinalize(dest);
+            success = CGImageDestinationFinalize(dest) && output.length && fwrite(output.bytes, 1, output.length, stdout) == output.length;
             CFRelease(dest);
         }
         CFRelease(src);
@@ -713,145 +744,68 @@ static BOOL exportAssetAsJPEG(PHAsset *asset, NSString *targetPath, NSError **ou
     if (!success && outError) {
         *outError = localErr ?: [NSError errorWithDomain:@"fotos_helfer" code:1 userInfo:@{NSLocalizedDescriptionKey: @"JPEG-Export fehlgeschlagen"}];
     }
-    if (success) {
-        applyAssetDates(targetPath, asset);
-    }
     return success;
 }
 
-static BOOL exportAssetOriginal(PHAsset *asset, NSString *targetPath, NSError **outError) {
-    NSArray<PHAssetResource *> *resources = [PHAssetResource assetResourcesForAsset:asset];
-    PHAssetResource *chosen = nil;
-    // Bevorzuge FullSize / Photo / Video
-    for (PHAssetResource *r in resources) {
-        if (asset.mediaType == PHAssetMediaTypeVideo) {
-            if (r.type == PHAssetResourceTypeFullSizeVideo) { chosen = r; break; }
-            if (r.type == PHAssetResourceTypeVideo && !chosen) chosen = r;
-        } else {
-            if (r.type == PHAssetResourceTypeFullSizePhoto) { chosen = r; break; }
-            if (r.type == PHAssetResourceTypePhoto && !chosen) chosen = r;
-        }
+// Nur Nutzdaten auf stdout. Python prüft den Datenstrom gegen die fertige Datei.
+static int streamResource(NSDictionary *req) {
+    PHAsset *asset = [PHAsset fetchAssetsWithLocalIdentifiers:@[req[@"id"]] options:nil].firstObject;
+    if (!asset || ![inventory(asset) isEqual:req[@"snapshot"]]) {
+        fprintf(stderr, "Medium wurde geändert oder fehlt.");
+        return 1;
     }
-    if (!chosen) chosen = resources.firstObject;
-    if (!chosen) {
-        if (outError) *outError = [NSError errorWithDomain:@"fotos_helfer" code:2 userInfo:@{NSLocalizedDescriptionKey: @"Keine Mediendatei gefunden"}];
-        return NO;
+    NSError *error = nil;
+    if ([req[@"jpeg"] boolValue]) {
+        if (exportAssetAsJPEG(asset, &error) && fflush(stdout) == 0) return 0;
+    } else {
+        NSArray *resources = [PHAssetResource assetResourcesForAsset:asset];
+        NSUInteger index = [req[@"index"] unsignedIntegerValue];
+        if (index >= resources.count) return 1;
+        PHAssetResource *resource = resources[index];
+        if (![resourceInfo(resource, index) isEqual:req[@"part"]]) return 1;
+        PHAssetResourceRequestOptions *opts = [PHAssetResourceRequestOptions new];
+        opts.networkAccessAllowed = YES;
+        dispatch_semaphore_t sem = dispatch_semaphore_create(0);
+        __block NSError *readError = nil;
+        __block BOOL failed = NO;
+        [[PHAssetResourceManager defaultManager] requestDataForAssetResource:resource options:opts
+            dataReceivedHandler:^(NSData *data) {
+                if (fwrite(data.bytes, 1, data.length, stdout) != data.length) failed = YES;
+            } completionHandler:^(NSError *err) {
+                readError = err;
+                dispatch_semaphore_signal(sem);
+            }];
+        // Der Elternprozess beendet diesen Einzelabruf bei Stillstand oder Abbruch.
+        dispatch_semaphore_wait(sem, DISPATCH_TIME_FOREVER);
+        if (!readError && !failed && fflush(stdout) == 0) return 0;
+        error = readError;
     }
-
-    PHAssetResourceRequestOptions *opts = [[PHAssetResourceRequestOptions alloc] init];
-    opts.networkAccessAllowed = YES;
-
-    NSURL *destURL = [NSURL fileURLWithPath:targetPath];
-    dispatch_semaphore_t sem = dispatch_semaphore_create(0);
-    __block NSError *writeErr = nil;
-
-    [[PHAssetResourceManager defaultManager] writeDataForAssetResource:chosen
-                                                                toFile:destURL
-                                                               options:opts
-                                                     completionHandler:^(NSError * _Nullable error) {
-        writeErr = error;
-        dispatch_semaphore_signal(sem);
-    }];
-    dispatch_semaphore_wait(sem, DISPATCH_TIME_FOREVER);
-
-    if (writeErr) {
-        if (outError) *outError = writeErr;
-        return NO;
-    }
-    applyAssetDates(targetPath, asset);
-    return YES;
+    fprintf(stderr, "%s", (error.localizedDescription ?: @"Lesen fehlgeschlagen").UTF8String);
+    return 1;
 }
 
-static int cmdExport(void) {
+static int cmdExport(BOOL stream) {
     PHAuthorizationStatus st = ensureAuthorized(YES);
     if (st != PHAuthorizationStatusAuthorized && st != PHAuthorizationStatusLimited) {
-        printJSON(@{@"ok": @NO, @"error": @"Keine Berechtigung für Fotos"});
+        if (stream) fprintf(stderr, "Keine Berechtigung für Fotos");
+        else printJSON(@{@"ok": @NO, @"error": @"Keine Berechtigung für Fotos"});
         return 1;
     }
     NSDictionary *req = readStdinJSON();
-    NSArray *items = req[@"items"];
-    NSString *fmt = [req[@"format"] isKindOfClass:[NSString class]] ? req[@"format"] : @"original";
-    BOOL skipExisting = (req[@"skip_existing"] == nil) ? YES : [req[@"skip_existing"] boolValue];
-
-    if (![items isKindOfClass:[NSArray class]] || items.count == 0) {
-        printJSON(@{@"ok": @NO, @"error": @"Keine Export-Einträge"});
-        return 1;
+    if (stream) return streamResource(req);
+    NSMutableDictionary *items = [NSMutableDictionary dictionary];
+    PHFetchResult *assets = [PHAsset fetchAssetsWithLocalIdentifiers:req[@"ids"] options:nil];
+    for (PHAsset *asset in assets) {
+        @autoreleasepool { items[asset.localIdentifier] = inventory(asset); }
     }
-
-    NSMutableArray *allIds = [NSMutableArray arrayWithCapacity:items.count];
-    for (NSDictionary *it in items) {
-        if ([it[@"id"] isKindOfClass:[NSString class]]) [allIds addObject:it[@"id"]];
-    }
-    PHFetchResult<PHAsset *> *fetched = [PHAsset fetchAssetsWithLocalIdentifiers:allIds options:nil];
-    NSMutableDictionary<NSString *, PHAsset *> *byId = [NSMutableDictionary dictionaryWithCapacity:fetched.count];
-    [fetched enumerateObjectsUsingBlock:^(PHAsset *a, NSUInteger idx, BOOL *stop) {
-        byId[a.localIdentifier] = a;
-    }];
-
-    NSFileManager *fm = [NSFileManager defaultManager];
-    NSUInteger total = items.count;
-    NSUInteger exported = 0, skipped = 0, failed = 0;
-
-    for (NSUInteger i = 0; i < total; i++) {
-        @autoreleasepool {
-            NSDictionary *it = items[i];
-            NSString *aid = it[@"id"] ?: @"";
-            NSString *target = it[@"target"] ?: @"";
-            PHAsset *asset = byId[aid];
-
-            if (!asset || target.length == 0) {
-                failed++;
-                printJSON(@{@"event": @"progress", @"done": @(i+1), @"total": @(total), @"id": aid, @"status": @"error", @"error": @"Foto nicht gefunden"});
-                continue;
-            }
-
-            NSString *dir = [target stringByDeletingLastPathComponent];
-            [fm createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
-
-            if (skipExisting && [fm fileExistsAtPath:target]) {
-                skipped++;
-                printJSON(@{@"event": @"progress", @"done": @(i+1), @"total": @(total), @"id": aid, @"status": @"skipped", @"target": target});
-                continue;
-            }
-
-            // Falls Datei existiert und skipExisting=NO, alte entfernen damit writeDataForAssetResource nicht scheitert
-            if ([fm fileExistsAtPath:target]) {
-                [fm removeItemAtPath:target error:nil];
-            }
-
-            NSError *err = nil;
-            BOOL ok = NO;
-            if ([fmt isEqualToString:@"jpeg"] && asset.mediaType == PHAssetMediaTypeImage) {
-                ok = exportAssetAsJPEG(asset, target, &err);
-            } else {
-                ok = exportAssetOriginal(asset, target, &err);
-            }
-
-            if (ok) {
-                exported++;
-                printJSON(@{@"event": @"progress", @"done": @(i+1), @"total": @(total), @"id": aid, @"status": @"ok", @"target": target});
-            } else {
-                failed++;
-                printJSON(@{@"event": @"progress", @"done": @(i+1), @"total": @(total), @"id": aid, @"status": @"error", @"error": err ? err.localizedDescription : @"Export fehlgeschlagen"});
-            }
-        }
-    }
-
-    printJSON(@{
-        @"event": @"done",
-        @"ok": @YES,
-        @"exported": @(exported),
-        @"skipped": @(skipped),
-        @"failed": @(failed),
-        @"total": @(total)
-    });
+    printJSON(@{@"ok": @YES, @"items": items});
     return 0;
 }
 
 int main(int argc, const char * argv[]) {
     @autoreleasepool {
         if (argc < 2) {
-            printJSON(@{@"ok": @NO, @"error": @"Befehl fehlt (status|request|scan|thumb|geocode|revgeocode|delete|album_add|favorite|export)"});
+            printJSON(@{@"ok": @NO, @"error": @"Befehl fehlt (status|request|scan|thumb|geocode|revgeocode|delete|album_add|favorite|inventory|stream)"});
             return 1;
         }
         NSString *cmd = [NSString stringWithUTF8String:argv[1]];
@@ -902,8 +856,8 @@ int main(int argc, const char * argv[]) {
                 outPath = [NSString stringWithUTF8String:argv[3]];
             }
             return cmdHashes(outPath);
-        } else if ([cmd isEqualToString:@"export"]) {
-            return cmdExport();
+        } else if ([cmd isEqualToString:@"inventory"] || [cmd isEqualToString:@"stream"]) {
+            return cmdExport([cmd isEqualToString:@"stream"]);
         }
 
         printJSON(@{@"ok": @NO, @"error": [NSString stringWithFormat:@"Unbekannter Befehl: %@", cmd]});

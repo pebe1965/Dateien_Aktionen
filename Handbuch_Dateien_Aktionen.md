@@ -86,7 +86,7 @@ Die Oberfläche ist bewusst klar nach Aufgaben getrennt. Ganz oben in der Kopfze
 | Bereich oben | Wofür du ihn nutzt |
 | --- | --- |
 | **Dateien** | Ordner einlesen, doppelte Dateien finden, per KI umbenennen und automatisch sortieren |
-| **Fotos** | Deine Apple Fotos-Mediathek (iCloud-Fotos) filtern, nach Orten suchen, Duplikate finden, Alben anlegen, löschen und auf Festplatte kopieren |
+| **Fotos** | Deine Apple Fotos-Mediathek (iCloud-Fotos) filtern, nach Orten suchen, Duplikate finden, Alben anlegen, löschen und Originale geprüft kopieren oder verschieben |
 | **Projekte** | Laufende Vorhaben (z. B. Umzug, Urlaub, Renovierung) anlegen und nach Abschluss archivieren |
 | **Steuer** | Alle steuerlich markierten Belege eines Jahres gesammelt anzeigen und kopieren |
 | **Sicherung** | Sicherheitskopien deiner Ordner auf externe Festplatte, NAS oder Nextcloud erstellen |
@@ -711,17 +711,48 @@ Manchmal speichern Handys in Gebäuden, Schluchten oder Flugzeugen ohne GPS-Empf
 3. Gib den richtigen Ort ein (z. B. `Antelope Canyon, Page, Arizona`) und klicke auf **Prüfen**, um den gefundenen Ort samt GPS-Koordinaten kurz zu kontrollieren.
 4. Klicke auf **Ort speichern**. Die neuen Koordinaten werden direkt in Apple Fotos geschrieben und über iCloud synchronisiert. Über **Ort entfernen** kannst du falsche Ortsangaben auch komplett löschen.
 
-### Praxisbeispiel 4: Fotos sicher auf eine externe Festplatte kopieren
+### Praxisbeispiel 4: Fotos und Videos auf eine externe Festplatte kopieren
 
-1. Schließe deine externe Festplatte oder deinen USB-Stick an den Mac an.
-2. Filtere die gewünschten Fotos (z. B. ein komplettes Jahr über **Zeitraum** oder ein bestimmtes Album) und klicke auf **Alle Treffer wählen**.
-3. Klicke auf **Auf Laufwerk / Ordner kopieren**.
-4. Klicke im Dialog einfach auf dein angezeigtes externes Laufwerk (oder wähle über **Durchsuchen…** einen beliebigen Ordner).
-5. Wähle die gewünschte **Ordnerstruktur** (sehr übersichtlich ist `Jahr / Monat`, z. B. `2026/2026-08/`) und das **Dateiformat**:
-   - **Original unverändert:** Behält volle Apple-Qualität (`HEIC` / `MOV`).
-   - **Kompatibles JPEG:** Wandelt Bilder in `.jpg` um – ideal für Fernseher, digitale Bilderrahmen oder Windows-PCs.
-6. Lass den Haken bei **Bereits vorhandene Dateien am Ziel überspringen** gesetzt. Wenn du später neue Fotos in denselben Ordner kopierst, werden bereits gesicherte Bilder einfach übersprungen.
-7. Klicke auf **Jetzt kopieren**. Originale aus der iCloud werden automatisch geladen, das originale Aufnahmedatum bleibt erhalten, und deine Bilder in Apple Fotos werden nicht verändert.
+Mit **Kopieren / Verschieben** kannst du ein ganzes Album oder einzelne Aufnahmen sichern. Beim Kopieren bleiben die Medien in Apple Fotos erhalten.
+
+1. Schließe die Festplatte an.
+2. Wähle unter **Album** das gewünschte Album.
+3. Hebe eine frühere Auswahl bei Bedarf mit **Alle demarkieren** auf.
+4. Klicke auf **Alle Treffer wählen**.
+5. Klicke auf **Kopieren / Verschieben**.
+6. Wähle das Laufwerk oder über **Durchsuchen…** einen Zielordner.
+7. Wähle die **Ordnerstruktur am Ziel**.
+8. Wähle unter **Dateiformat** die gewünschte Fassung.
+   - **Original unverändert (inkl. Live Photos)** kopiert die ursprünglichen Dateien. Bei einem Live Photo erhältst du das Bild und das zugehörige Video. Änderungen aus Apple Fotos wie ein Bildzuschnitt sind im Original nicht enthalten.
+   - **Kompatibles JPEG (Bilder als .jpg)** wandelt Bilder in JPEG um. Bei Live Photos erhältst du dabei nur das Standbild. Eigenständige Videos bleiben im Originalformat.
+9. Klicke auf **Kopieren und prüfen**.
+
+Das Programm schätzt den Platzbedarf und prüft den freien Speicher vor dem Kopieren. Originale aus iCloud brauchen eine Internetverbindung. Während des Kopierens siehst du die Datei, die Datenmenge und nach Möglichkeit die geschätzte Restzeit. Das Programm liest jede neue Kopie zur Kontrolle erneut und vergleicht ihre Prüfsumme mit den empfangenen Daten. Ein Medium kann mehrere Dateien enthalten.
+
+**Identische Dateien nach Prüfung überspringen** spart doppelte Kopien bei gleichem Namen und Inhalt. Für die Prüfung wird vorübergehend Platz für die neue Datei benötigt. Bei unterschiedlichem Inhalt oder ausgeschalteter Option bekommt die neue Datei eine Nummer. Vorhandene Dateien bleiben erhalten.
+
+### Originale erst nach der Prüfung aus Apple Fotos entfernen
+
+Mit **Verschieben vorbereiten** legst du eigene, geschützte Originalkopien an. Diese lassen sich über den Verlauf nicht entfernen. Der Export enthält keine Alben und keinen Bearbeitungsverlauf.
+
+1. Folge der Anleitung zum Kopieren bis zur Wahl der Ordnerstruktur.
+2. Aktiviere **Verschieben vorbereiten**. Das Dateiformat wechselt automatisch zum Original.
+3. Klicke auf **Kopieren und prüfen**.
+4. Warte auf **Geprüft – Originale noch in Apple Fotos**.
+5. Kontrolliere die Dateien auf dem Laufwerk.
+6. Klicke nur dann auf **Originale in Apple Fotos löschen…**, wenn du die geprüften Medien aus der Mediathek entfernen möchtest.
+7. Prüfe Anzahl und Ziel im Bestätigungsfenster.
+8. Bestätige das Löschen, wenn beides stimmt.
+
+> Achtung: Bei iCloud-Fotos betrifft das Löschen auch deine anderen synchronisierten Geräte. Nach deiner Bestätigung werden die Dateien erneut geprüft. Lass das Laufwerk angeschlossen. Apple Fotos kann nochmals nachfragen. Gelöschte Aufnahmen findest du in **Zuletzt gelöscht**. Ohne deine Bestätigung bleiben sie in der Mediathek.
+
+### Unterbrochenen Export fortsetzen
+
+1. Stelle die Verbindung zum Laufwerk und gegebenenfalls zu iCloud wieder her.
+2. Öffne **Fotos**.
+3. Klicke auf **Fortsetzen / Fehler erneut versuchen**.
+
+Bereits geprüfte Dateien werden erneut kontrolliert. Fehlende, beschädigte und unvollständige Dateien werden neu kopiert. Ein abgebrochener Download beginnt für die betreffende Datei von vorn. Du kannst den letzten offenen Auftrag auch nach einem Neustart fortsetzen. Ein neuer Auftrag ersetzt diese Möglichkeit.
 
 ### Praxisbeispiel 5: Doppelte Fotos in der Mediathek finden und aufräumen
 
@@ -747,6 +778,7 @@ Verschobene oder umbenannte Dateien landen sofort wieder an ihrem alten Platz mi
 
 ### Was sich nicht über den Verlauf zurücknehmen lässt
 
+- **Verschieben vorbereiten** schützt die Kopien auf dem Laufwerk vor dem Rückgängigmachen. Bei einem normalen Fotoexport werden nur neu angelegte, unveränderte Kopien in den Papierkorb gelegt.
 - **Papierkorb:** Gelöschte Dateien holst du direkt im Finder aus dem Papierkorb zurück (Rechtsklick -> **Zurücklegen**).
 - **Apple Fotos „Zuletzt gelöscht“:** Gelöschte Fotos aus dem Bereich **Fotos** holst du innerhalb von 30 Tagen in der Apple Fotos-App unter **Zuletzt gelöscht** zurück.
 - **Gesetzte Finder-Tags** bleiben an der Datei bestehen.
@@ -918,7 +950,8 @@ Das Programm vollständig beenden und neu starten.
 - **Kein Zugriff auf Apple Fotos:** Öffne **Systemeinstellungen -> Datenschutz & Sicherheit -> Fotos**, aktiviere den Schalter für Dateien_Aktionen und starte das Programm bei Bedarf einmal neu.
 - **Ein Foto taucht am falschen Ort auf:** Manche Handys speichern bei fehlendem GPS-Empfang (z. B. in Schluchten oder Gebäuden) einen veralteten Standort. Klicke auf die Lupe des Fotos, prüfe die angezeigte GPS-Koordinate und korrigiere sie direkt über **Ort ändern**.
 - **Ein Foto zeigt nur wenige KB, sieht aber scharf aus:** Prüfe die Pixel-Anzeige direkt auf der Bildkarte (z. B. `4032×3024 px`). Einfarbige Screenshots lassen sich extrem klein komprimieren, und bei einzelnen iCloud-Fotos meldet Apple lokal manchmal nur die Größe einer kleinen Begleitdatei. Für wirklich schlechte Bildqualität nutze den Filter **Auflösung (Qualität)** mit `< 1 MP`.
-- **Export auf externe Festplatte startet nicht:** Prüfe im Finder, ob das externe Laufwerk noch angeschlossen und sichtbar ist.
+- **Export unvollständig** zeigt die betroffenen Dateien und den Fehler an. Prüfe, ob das Laufwerk angeschlossen und beschreibbar ist, ob genügend Platz frei ist und ob du iCloud erreichst. Mit **Fortsetzen / Fehler erneut versuchen** kannst du den letzten offenen Auftrag wieder aufnehmen.
+- **Originale in Apple Fotos löschen…** erscheint nur nach einem vollständig geprüften Auftrag mit **Verschieben vorbereiten**. Fehlt eine Datei oder wurde eine Kopie verändert, stoppt die Prüfung. Prüfe die Meldung vor einem neuen Versuch.
 
 ## 19. Begriffe
 
@@ -937,6 +970,9 @@ Das Programm vollständig beenden und neu starten.
 | GPS-Koordinaten | Längen- und Breitengrad, an dem ein Foto aufgenommen wurde |
 | Hintergrunddienst | Läuft ab der Anmeldung am Mac ohne geöffnetes Fenster |
 | iCloud-Fotos | Apples Cloud-Speicher, der Fotos automatisch zwischen iPhone, iPad und Mac abgleicht |
+| Live Photo | Eine Aufnahme mit Standbild und kurzem Video |
+| Original | Die ursprüngliche Aufnahme ohne spätere Bearbeitungen in Apple Fotos |
+| Prüfsumme | Ein aus den Dateidaten berechneter Wert, mit dem sich Übertragungsfehler erkennen lassen |
 | Megapixel (MP) | Maß für die Bildauflösung (1 MP entspricht rund einer Million Bildpunkte; normale iPhone-Fotos haben 12 bis 48 MP, kleine Thumbnails unter 0,5 MP) |
 | NAS | Netzwerkspeicher, ein Laufwerk im eigenen Netz |
 | Spiegel | Sicherungsart, die die Dateien einzeln in gleicher Struktur ablegt |

@@ -335,6 +335,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(speicher.status(mit_ergebnis=mit_ergebnis)).encode("utf-8"))
             return
 
+        if url.path == "/api/fotos/export_status":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(json.dumps(fotos.export_status()).encode("utf-8"))
+            return
+
         if url.path == "/api/fotos/status":
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -1551,7 +1559,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         format_typ=(params or {}).get("format", "original"),
                         ueberspringen=bool((params or {}).get("ueberspringen", True)),
                         datum_im_namen=bool((params or {}).get("datum_im_namen", False)),
+                        verschieben=params.get("verschieben") is True,
                     )
+                elif aktion == "export_fortsetzen":
+                    antwort = fotos.export_fortsetzen()
+                elif aktion == "export_bestaetigen":
+                    antwort = fotos.export_bestaetigen(params.get("token"), params.get("bestaetigt"))
                 elif aktion == "export_abbrechen":
                     antwort = fotos.abbrechen_export()
                 elif aktion == "duplikate/starten":

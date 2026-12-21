@@ -6,7 +6,12 @@ Alben anzulegen, sicher zu löschen („Zuletzt gelöscht“) und strukturiert
 auf externe Laufwerke oder Ordner zu kopieren.
 """
 
+import ctypes
+import errno
 import hashlib
+import secrets
+import select
+import tempfile
 import json
 import math
 import os
@@ -210,7 +215,7 @@ def status() -> dict:
         "alben_anzahl": len(idx.get("albums", [])) if idx else 0,
         "gescannt_am": idx.get("scanned_at", "") if idx else "",
         "scan": dict(SCAN_STATUS),
-        "export": {k: v for k, v in EXPORT_STATUS.items() if k != "abbrechen"},
+        "export": export_status(),
         "laufwerke": externe_laufwerke(),
     }
 
@@ -648,13 +653,18 @@ def hole_thumbnail(asset_id: str, max_px: int = 360) -> Path:
 
 # --- AKTIONEN: LÖSCHEN, ALBEN, FAVORITEN, IN FOTOS ÖFFNEN ---
 
-def loesche_fotos(ids: List[str]) -> dict:
+def loesche_fotos(ids: List[str], expected=None) -> dict:
     sauber = [str(i) for i in (ids or []) if i]
     if not sauber:
         raise FotosFehler("Keine Fotos zum Löschen ausgewählt.")
-    res = _run_helfer(["delete"], stdin_obj={"ids": sauber}, timeout=120)
+    payload = {"ids": sauber}
+    if expected is not None:
+        payload["expected"] = expected
+    res = _run_helfer(["delete"], stdin_obj=payload, timeout=120)
     if not res.get("ok"):
         raise FotosFehler(res.get("error") or "Löschen wurde abgebrochen oder ist fehlgeschlagen.")
+    if expected is not None and res.get("deleted") != len(sauber):
+        raise FotosFehler("Apple Fotos hat die Anzahl der Löschungen nicht bestätigt. Bitte Mediathek neu einlesen.")
 
     # Lokalen Index direkt aktualisieren
     geloescht_set = set(sauber)
@@ -888,7 +898,13 @@ def _pruefe_zielpfad(ziel_str: str) -> Path:
     raw = (ziel_str or "").strip()
     if not raw:
         raise FotosFehler("Bitte einen Zielordner oder ein externes Laufwerk wählen.")
-    ziel = Path(os.path.expanduser(raw)).resolve()
+    pfad = Path(os.path.expanduser(raw))
+    if not pfad.is_absolute() or ".." in pfad.parts:
+        raise FotosFehler("Bitte einen absoluten Zielpfad ohne .. wählen.")
+    ziel = pfad.resolve()
+    if ziel == Path("/Volumes") or ziel.is_relative_to(Path(config.BASE_DIR).resolve()) or any(
+            t.lower().endswith((".photoslibrary", ".app")) for t in ziel.parts):
+        raise FotosFehler("Bitte einen Ordner außerhalb von Programmen und Mediatheken wählen.")
     # Wenn Ziel unter /Volumes/<Name> liegt, muss das Laufwerk eingebunden sein!
     teile = ziel.parts
     if len(teile) >= 3 and teile[1] == "Volumes":
@@ -959,116 +975,393 @@ def baue_export_plan(
         else:
             vergeben[key] = 1
 
-        plan.append({"id": aid, "target": str(ziel_datei), "name": ziel_datei.name})
+        plan.append({"id": aid, "target": str(ziel_datei), "name": ziel_datei.name,
+                     "size": it.get("size") or 0, "ts": it.get("ts") or 0,
+                     "prefix": tag + "_" if datum_im_namen and tag and not stem.startswith(tag) else ""})
     return plan
 
 
-def starte_export(
-    ids: List[str],
-    ziel_ordner: str,
-    struktur: str = "jahr_monat",
-    format_typ: str = "original",
-    ueberspringen: bool = True,
-    datum_im_namen: bool = False,
-) -> dict:
+def _export_datei():
+    return config.DATA_DIR / "fotos_export.json"
+
+
+def _speichere_json(pfad, daten):
+    tmp = pfad.with_suffix(".tmp")
+    with tmp.open("w", encoding="utf-8") as f:
+        json.dump(daten, f, ensure_ascii=False, separators=(",", ":"))
+        f.flush()
+        os.fsync(f.fileno())
+    tmp.replace(pfad)
+
+
+def export_status():
+    with _LOCK:
+        st = {k: v for k, v in EXPORT_STATUS.items() if k not in ("abbrechen", "auftrag_hash")}
+        if not st["gesamt"] and _export_datei().is_file():
+            job = json.loads(_export_datei().read_text())
+            if job["offen"]:
+                st.update(fortsetzen=True, gesamt=len(job["plan"]), ziel=job["ziel"],
+                          aktuell="Letzten Auftrag erneut prüfen und fortsetzen",
+                          verschieben=job["verschieben"])
+        return st
+
+
+def _weiter():
+    if EXPORT_STATUS["abbrechen"]:
+        raise InterruptedError("Abgebrochen")
+
+
+def _ziel_ok(job, pfad):
+    root = Path(job["ziel"])
+    if (not pfad.is_relative_to(root) or ".." in pfad.parts or pfad.resolve() != pfad
+            or root.stat().st_dev != job["device"]):
+        raise FotosFehler("Ziel wurde geändert oder das Laufwerk wurde getrennt.")
+    if root.parts[1:2] == ("Volumes",) and not os.path.ismount(Path(*root.parts[:3])):
+        raise FotosFehler("Laufwerk nicht mehr angeschlossen.")
+
+
+def _pruefsumme(pfad):
+    h = hashlib.sha256()
+    with pfad.open("rb") as f:
+        while block := f.read(1024 * 1024):
+            _weiter()
+            h.update(block)
+    return h.hexdigest()
+
+
+def _datenstrom(auftrag, datei, timeout=180):
+    # Ein Prozess je Ressource begrenzt auch blockierte iCloud-Abrufe.
+    h = hashlib.sha256()
+    anzahl = 0
+    with tempfile.TemporaryFile() as err, subprocess.Popen(
+        [str(_helfer_pfad()), "stream"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        stderr=err, bufsize=0
+    ) as proc:
+        try:
+            with proc.stdin:
+                daten = memoryview(json.dumps(auftrag).encode())
+                while daten:
+                    daten = daten[proc.stdin.write(daten):]
+            letzte = time.monotonic()
+            while True:
+                _weiter()
+                if not select.select([proc.stdout], [], [], 0.3)[0]:
+                    if time.monotonic() - letzte > timeout:
+                        raise FotosFehler("Keine Daten von Apple Fotos. iCloud-Verbindung prüfen.")
+                    continue
+                block = os.read(proc.stdout.fileno(), 1024 * 1024)
+                if not block:
+                    break
+                datei.write(block)
+                h.update(block)
+                anzahl += len(block)
+                EXPORT_STATUS["lauf_bytes"] = anzahl
+                letzte = time.monotonic()
+            if proc.wait(timeout=10) or not anzahl:
+                err.seek(0)
+                raise FotosFehler(err.read().decode(errors="replace").strip()[-500:] or "Keine Originaldaten erhalten.")
+            return h.hexdigest(), anzahl
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+
+
+def _veroeffentliche(tmp, ziel):
+    # macOS RENAME_EXCL verhindert Überschreiben auch bei gleichzeitigen Finder-Aktionen.
+    rename = ctypes.CDLL(None, use_errno=True).renamex_np
+    if rename(os.fsencode(tmp), os.fsencode(ziel), 0x00000004):
+        nr = ctypes.get_errno()
+        if nr not in (errno.ENOTSUP, errno.EINVAL, errno.ENOSYS):
+            raise OSError(nr, os.strerror(nr), str(ziel))
+        # Manche externen Dateisysteme unterstützen RENAME_EXCL nicht.
+        # Ausschließlich neu anlegen und auch die zweite Übertragung prüfen.
+        with tmp.open("rb") as src, ziel.open("xb") as dst:
+            try:
+                while block := src.read(1024 * 1024):
+                    _weiter()
+                    dst.write(block)
+                dst.flush()
+                os.fsync(dst.fileno())
+                if _pruefsumme(tmp) != _pruefsumme(ziel):
+                    raise FotosFehler("Prüfsumme der Zieldatei stimmt nicht.")
+                os.utime(ziel, (tmp.stat().st_mtime, tmp.stat().st_mtime))
+            except Exception:
+                # Nur unsere eigene, unvollständige Ausgabe ins private Arbeitsverzeichnis zurückholen.
+                if ziel.exists() and os.path.samestat(os.fstat(dst.fileno()), ziel.lstat()):
+                    ziel.rename(tmp.parent / "unvollstaendig")
+                raise
+
+
+def _kopiere_teil(job, eintrag, snapshot, part, jpeg):
+    from organizer import get_unique_target_path
+    aid = eintrag["id"]
+    key = f"{aid}:{part['index']}"
+    alt = job["geprueft"].get(key)
+    ziel = Path(eintrag["target"])
+    if not jpeg:
+        name = _sicherer_name(part["name"], ziel.name)
+        ziel = ziel.with_name(eintrag["prefix"] + name)
+    _ziel_ok(job, ziel)
+    ziel.parent.mkdir(parents=True, exist_ok=True)
+    if ziel.parent.stat().st_dev != job["device"]:
+        raise FotosFehler("Unterordner liegt auf einem anderen Laufwerk.")
+    if alt and alt["snapshot"] == snapshot:
+        bisher = Path(alt["target"])
+        _ziel_ok(job, bisher)
+        EXPORT_STATUS["aktuell"] = "Prüfe " + bisher.name
+        if bisher.is_file() and _pruefsumme(bisher) == alt["sha256"]:
+            return alt, True
+
+    EXPORT_STATUS.update(aktuell="Lade " + ziel.name, lauf_bytes=0)
+    req = dict(id=aid, snapshot=snapshot, index=part["index"], part=part, jpeg=jpeg)
+    with tempfile.TemporaryDirectory(dir=ziel.parent, prefix=".fotos-") as temp:
+        tmp = Path(temp) / "daten"
+        with tmp.open("xb") as f:
+            digest, size = _datenstrom(req, f)
+            f.flush()
+            os.fsync(f.fileno())
+        if not size or (not jpeg and part["size"] > 0 and size != part["size"]):
+            raise FotosFehler("Dateigröße stimmt nicht mit dem Original überein.")
+        EXPORT_STATUS["aktuell"] = "Prüfe " + ziel.name
+        if _pruefsumme(tmp) != digest:
+            raise FotosFehler("Prüfsumme der Kopie stimmt nicht.")
+        _ziel_ok(job, ziel)
+        # Beim Verschieben immer eine eigene Kopie anlegen, die kein älterer
+        # Verlaufseintrag als rückgängig zu machende Kopie entfernen kann.
+        identisch = (job["skip"] and not job["verschieben"] and ziel.is_file()
+                      and ziel.stat().st_size == size and _pruefsumme(ziel) == digest)
+        if not identisch:
+            ziel = get_unique_target_path(ziel)
+            if eintrag["ts"]:
+                os.utime(tmp, (eintrag["ts"], eintrag["ts"]))
+            _weiter()
+            _veroeffentliche(tmp, ziel)
+        stat = ziel.stat()
+        return dict(target=str(ziel), sha256=digest, size=size, snapshot=snapshot,
+                    inode=stat.st_ino, erstellt=stat.st_birthtime), identisch
+
+
+def _export_lauf(job):
+    st = EXPORT_STATUS
+    ids = [e["id"] for e in job["plan"]]
+    result = _run_helfer(["inventory"], {"ids": ids}, timeout=120)
+    if not result.get("ok"):
+        raise FotosFehler(result.get("error") or "Originale nicht verfügbar.")
+    items = result["items"]
+    bedarf = 0
+    for e in job["plan"]:
+        snapshot = items.get(e["id"], {})
+        jpeg = job["jpeg"] and not snapshot.get("video")
+        parts = snapshot.get("parts", [])
+        for part in (parts[:1] if jpeg else parts):
+            size = max(0, part["size"]) or e["size"]
+            st["gesamt_bytes"] += size
+            alt = job["geprueft"].get(f"{e['id']}:{part['index']}")
+            if not alt or alt["snapshot"] != snapshot or not Path(alt["target"]).is_file():
+                bedarf += size
+    frei = shutil.disk_usage(job["ziel"]).free
+    if bedarf > frei:
+        raise FotosFehler(f"Zu wenig Platz. Geschätzt {bedarf/1e9:.2f} GB nötig, {frei/1e9:.2f} GB frei.")
+
+    journal = config.DATA_DIR / "fotos_export_teile.jsonl"
+    with journal.open("a", encoding="utf-8") as protokoll:
+        _export_medien(job, items, protokoll)
+    _weiter()
+    if st["fehler_anzahl"]:
+        raise FotosFehler("Nicht alle Medien konnten geprüft werden.")
+    if job["verschieben"]:
+        _pruefe_alle(job)
+        _weiter()
+        st["aktuell"] = "Alle Originale geprüft. Noch nichts gelöscht."
+    else:
+        job["offen"] = False
+        st["aktuell"] = "Alle Kopien geprüft."
+
+
+def _export_medien(job, items, protokoll):
+    st = EXPORT_STATUS
+    for e in job["plan"]:
+        _weiter()
+        aid = e["id"]
+        snapshot = items.get(aid)
+        try:
+            if not snapshot or not snapshot["complete"] or not snapshot["parts"]:
+                raise FotosFehler("Original oder Live-Photo-Video fehlt.")
+            jpeg = job["jpeg"] and not snapshot["video"]
+            parts = snapshot["parts"]
+            for part in (parts[:1] if jpeg else parts):
+                _weiter()
+                record, reused = _kopiere_teil(job, e, snapshot, part, jpeg)
+                key = f"{aid}:{part['index']}"
+                if not reused or job["geprueft"].get(key) != record:
+                    # Nur den neuen Teil schreiben, auch bei mehreren tausend Medien.
+                    row = dict(id=aid, key=key, record=record, neu=not reused, zeit=datetime.now().isoformat())
+                    protokoll.write(json.dumps(row) + "\n")
+                    protokoll.flush()
+                    os.fsync(protokoll.fileno())
+                e["snapshot"] = snapshot
+                job["geprueft"][key] = record
+                st["uebersprungen" if reused else "exportiert"] += 1
+                st.update(bytes=st["bytes"] + record["size"], lauf_bytes=0)
+        except InterruptedError:
+            raise
+        except (FotosFehler, OSError, subprocess.SubprocessError) as exc:
+            st["fehler_anzahl"] += 1
+            st["letzte_fehler"].append(e["name"] + " – " + str(exc))
+            st["lauf_bytes"] = 0
+        st["erledigt"] += 1
+
+
+def _lese_fortschritt(job):
+    journal = config.DATA_DIR / "fotos_export_teile.jsonl"
+    if not journal.exists():
+        return
+    eintraege = {e["id"]: e for e in job["plan"]}
+    actions = []
+    with journal.open(encoding="utf-8") as f:
+        if f.readline().strip() != job["manifest"]:
+            return
+        for line in f:
+            if not line.endswith("\n"):
+                break
+            row = json.loads(line)
+            record = row["record"]
+            job["geprueft"][row["key"]] = record
+            eintraege[row["id"]]["snapshot"] = record["snapshot"]
+            if row["neu"]:
+                actions.append(dict(source="Apple Fotos/" + row["id"], target=record["target"],
+                                    copy_mode=True, foto_sha256=record["sha256"], timestamp=row["zeit"],
+                                    foto_inode=record["inode"], foto_erstellt=record["erstellt"]))
+    if actions:
+        move = job["verschieben"]
+        _speichere_json(config.HISTORY_DIR / job["manifest"], {
+            "created_at": actions[0]["timestamp"], "actions": actions, "total_actions": len(actions),
+            "foto_verschieben": move, "rueckgaengig": not move,
+            "beschreibung": "Fotos – geschützte Kopien zum Verschieben" if move else "Fotos kopiert"})
+
+
+def _pruefe_alle(job):
+    expected = {}
+    stats = {}
+    for e in job["plan"]:
+        aid = e["id"]
+        snapshot = e["snapshot"]
+        expected[aid] = snapshot
+        for part in snapshot["parts"]:
+            r = job["geprueft"][f"{aid}:{part['index']}"]
+            path = Path(r["target"])
+            EXPORT_STATUS["aktuell"] = "Abschlussprüfung " + path.name
+            _ziel_ok(job, path)
+            before = path.stat()
+            if (r["snapshot"] != snapshot or not path.is_file() or before.st_size != r["size"]
+                    or _pruefsumme(path) != r["sha256"]):
+                raise FotosFehler("Kopie fehlt oder wurde verändert: " + path.name)
+            stats[path] = before
+    for path, before in stats.items():
+        _ziel_ok(job, path)
+        after = path.stat()
+        if (after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns) != (
+                before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns):
+            raise FotosFehler("Zieldatei wurde während der Prüfung verändert.")
+    return expected
+
+
+def _starte_auftrag(job, loeschen=False, fortsetzen=False):
     with _LOCK:
         if EXPORT_STATUS["laeuft"]:
             raise FotosFehler("Es läuft bereits ein Foto-Export.")
+        if not loeschen:
+            journal = config.DATA_DIR / "fotos_export_teile.jsonl"
+            if fortsetzen:
+                _lese_fortschritt(job)
+                # Einen bei Stromausfall abgebrochenen letzten Eintrag verwerfen.
+                if journal.exists():
+                    with journal.open("rb+") as f:
+                        data = f.read()
+                        f.truncate(data.rfind(b"\n") + 1)
+            else:
+                journal.write_text(job["manifest"] + "\n")
+            _speichere_json(_export_datei(), job)
+            EXPORT_STATUS.update(gesamt=len(job["plan"]), erledigt=0, exportiert=0, uebersprungen=0,
+                                 fehler_anzahl=0, letzte_fehler=[], bytes=0, gesamt_bytes=0, lauf_bytes=0)
+        EXPORT_STATUS.update(laeuft=True, fertig=False, abbrechen=False, fehler="", token="",
+                             fortsetzen=False, ziel=job["ziel"], verschieben=job["verschieben"],
+                             loeschen=loeschen, geloescht=False, start=time.time(),
+                             aktuell="Prüfe Kopien…" if loeschen else "Prüfe Originale und freien Speicher…")
 
-    sauber = [str(i) for i in (ids or []) if i]
-    if not sauber:
-        raise FotosFehler("Keine Fotos für den Export ausgewählt.")
-
-    ziel = _pruefe_zielpfad(ziel_ordner)
-    plan = baue_export_plan(sauber, ziel, struktur=struktur, format_typ=format_typ, datum_im_namen=datum_im_namen)
-    if not plan:
-        raise FotosFehler("Keine gültigen Fotos für den Export gefunden.")
-
-    with _LOCK:
-        EXPORT_STATUS.update({
-            "laeuft": True,
-            "fertig": False,
-            "abbrechen": False,
-            "erledigt": 0,
-            "gesamt": len(plan),
-            "exportiert": 0,
-            "uebersprungen": 0,
-            "fehler_anzahl": 0,
-            "aktuell": "Starte Export (iCloud-Originale werden bei Bedarf geladen)…",
-            "ziel": str(ziel),
-            "fehler": "",
-            "letzte_fehler": [],
-        })
-
-    def _worker():
-        helfer = _helfer_pfad()
-        payload = {
-            "items": [{"id": p["id"], "target": p["target"]} for p in plan],
-            "format": "jpeg" if format_typ == "jpeg" else "original",
-            "skip_existing": bool(ueberspringen),
-        }
-        proc = None
+    def worker():
+        st = EXPORT_STATUS
         try:
-            proc = subprocess.Popen(
-                [str(helfer), "export"],
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                bufsize=1,
-            )
-            assert proc.stdin is not None and proc.stdout is not None
-            proc.stdin.write(json.dumps(payload))
-            proc.stdin.close()
-
-            for zeile in proc.stdout:
-                with _LOCK:
-                    if EXPORT_STATUS["abbrechen"]:
-                        proc.terminate()
-                        break
-                zeile = zeile.strip()
-                if not zeile.startswith("{"):
-                    continue
+            if loeschen:
+                expected = _pruefe_alle(job)
+                _weiter()
+                st["aktuell"] = "Warte auf Apple Fotos…"
+                job["offen"] = False
+                _speichere_json(_export_datei(), job)
+                loesche_fotos(list(expected), expected=expected)
+                st.update(geloescht=True, aktuell="In „Zuletzt gelöscht“ verschoben.")
+            else:
                 try:
-                    ev = json.loads(zeile)
-                except json.JSONDecodeError:
-                    continue
-                if ev.get("event") == "progress":
-                    st = ev.get("status")
-                    with _LOCK:
-                        EXPORT_STATUS["erledigt"] = int(ev.get("done") or EXPORT_STATUS["erledigt"] + 1)
-                        target_name = Path(ev.get("target") or "").name
-                        EXPORT_STATUS["aktuell"] = target_name or ev.get("id", "")
-                        if st == "ok":
-                            EXPORT_STATUS["exportiert"] += 1
-                        elif st == "skipped":
-                            EXPORT_STATUS["uebersprungen"] += 1
-                        else:
-                            EXPORT_STATUS["fehler_anzahl"] += 1
-                            if len(EXPORT_STATUS["letzte_fehler"]) < 10:
-                                EXPORT_STATUS["letzte_fehler"].append(ev.get("error") or "Unbekannter Fehler")
-                elif ev.get("event") == "done":
-                    break
-            proc.wait(timeout=15)
+                    _export_lauf(job)
+                finally:
+                    _lese_fortschritt(job)
+                    _speichere_json(_export_datei(), job)
+                if job["verschieben"]:
+                    _weiter()
+                    st.update(auftrag_hash=hashlib.sha256(_export_datei().read_bytes()).hexdigest(),
+                              token=secrets.token_urlsafe(24))
         except Exception as exc:
-            with _LOCK:
-                EXPORT_STATUS["fehler"] = str(exc)
+            st.update(fehler=str(exc) or "Prüfung fehlgeschlagen", token="", aktuell="",
+                      fortsetzen=job["offen"])
         finally:
-            if proc and proc.poll() is None:
-                try:
-                    proc.kill()
-                except Exception:
-                    pass
             with _LOCK:
-                EXPORT_STATUS["laeuft"] = False
-                EXPORT_STATUS["fertig"] = True
-                if EXPORT_STATUS["abbrechen"]:
-                    EXPORT_STATUS["aktuell"] = "Abgebrochen"
-                elif not EXPORT_STATUS["fehler"]:
-                    EXPORT_STATUS["aktuell"] = "Abgeschlossen"
+                st.update(laeuft=False, fertig=True)
 
-    threading.Thread(target=_worker, daemon=True).start()
-    return {"ok": True, "gesamt": len(plan), "ziel": str(ziel)}
+    threading.Thread(target=worker, daemon=True).start()
+    return {"ok": True, "gesamt": len(job["plan"]), "ziel": job["ziel"]}
+
+
+def starte_export(ids, ziel_ordner, struktur="jahr_monat", format_typ="original",
+                  ueberspringen=True, datum_im_namen=False, verschieben=False):
+    if verschieben and format_typ != "original":
+        raise FotosFehler("Verschieben ist nur mit unveränderten Originalen möglich.")
+    sauber = list(dict.fromkeys(str(i) for i in (ids or []) if i))
+    if not sauber:
+        raise FotosFehler("Keine Medien ausgewählt.")
+    ziel = _pruefe_zielpfad(ziel_ordner)
+    plan = baue_export_plan(sauber, ziel, struktur, format_typ, datum_im_namen)
+    if len(plan) != len(sauber):
+        raise FotosFehler("Auswahl unvollständig. Bitte Mediathek neu einlesen.")
+    job = dict(plan=plan, ziel=str(ziel), device=ziel.stat().st_dev, jpeg=format_typ == "jpeg",
+               skip=ueberspringen, verschieben=verschieben, offen=True, geprueft={},
+               manifest=datetime.now().strftime("manifest_%Y%m%d_%H%M%S_%f.json"))
+    return _starte_auftrag(job)
+
+
+def export_fortsetzen():
+    with _LOCK:
+        if EXPORT_STATUS["laeuft"]:
+            raise FotosFehler("Es läuft bereits ein Foto-Export.")
+        job = json.loads(_export_datei().read_text())
+        if not job["offen"]:
+            raise FotosFehler("Kein offener Export.")
+        ziel = _pruefe_zielpfad(job["ziel"])
+        job["device"] = ziel.stat().st_dev
+        return _starte_auftrag(job, fortsetzen=True)
+
+
+def export_bestaetigen(token, bestaetigt):
+    with _LOCK:
+        if (bestaetigt is not True or not token or token != EXPORT_STATUS.get("token")
+                or EXPORT_STATUS["laeuft"] or EXPORT_STATUS["fehler"]):
+            raise FotosFehler("Keine gültige Bestätigung für einen geprüften Export.")
+        daten = _export_datei().read_bytes()
+        if hashlib.sha256(daten).hexdigest() != EXPORT_STATUS.get("auftrag_hash"):
+            raise FotosFehler("Der geprüfte Auftrag wurde geändert.")
+        job = json.loads(daten)
+        if not job["offen"] or not job["verschieben"] or job["jpeg"]:
+            raise FotosFehler("Kein geprüfter Verschiebeauftrag.")
+        return _starte_auftrag(job, loeschen=True)
 
 
 def abbrechen_export() -> dict:
